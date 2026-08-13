@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>Autopsi Startup · Sesi 10 · Data Science for Economics and Business</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#f9f9f7; --surface:#fcfcfb; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --seq100:#cde2fb; --seq200:#9ec5f4; --seq300:#6da7ec; --seq400:#3987e5; --seq500:#256abf; --seq600:#184f95; --seq700:#0d366b;
+  --good:#0ca30c; --goodtext:#006300; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --accent:#2a78d6; --accent-deep:#1c5cab;
+  --radius:10px;
+  font-size:16px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--page); color:var(--ink); line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:980px; margin:0 auto; padding:0 20px 80px;}
+
+/* ---------- header ---------- */
+.casehead{
+  background:var(--ink); color:#fff; padding:34px 0 26px;
+  border-bottom:4px solid var(--critical);
+}
+.casehead .wrap{padding-bottom:0;}
+.stamp{
+  display:inline-block; border:2px solid var(--critical); color:#ff8f8f;
+  padding:2px 12px; font-weight:700; letter-spacing:.14em; font-size:.72rem;
+  text-transform:uppercase; transform:rotate(-2deg); margin-bottom:14px; border-radius:3px;
+}
+.casehead h1{font-size:2rem; letter-spacing:.02em; line-height:1.15;}
+.casehead .sub{color:#c3c2b7; margin-top:8px; font-size:.95rem; max-width:640px;}
+.meta-row{display:flex; gap:18px; flex-wrap:wrap; margin-top:18px; font-size:.8rem; color:#c3c2b7;}
+.meta-row b{color:#fff; font-weight:600;}
+
+/* ---------- stepper ---------- */
+.stepper{
+  position:sticky; top:0; z-index:40; background:var(--surface);
+  border-bottom:1px solid var(--grid); box-shadow:0 1px 0 var(--border);
+}
+.stepper .wrap{display:flex; gap:4px; padding:10px 20px; overflow-x:auto;}
+.step-btn{
+  flex:1; min-width:120px; border:0; background:transparent; cursor:pointer;
+  padding:9px 10px; border-radius:8px; font:inherit; font-size:.82rem;
+  color:var(--ink2); text-align:left; white-space:nowrap;
+}
+.step-btn .n{
+  display:inline-flex; width:22px; height:22px; border-radius:50%;
+  border:1.5px solid var(--axis); align-items:center; justify-content:center;
+  font-size:.72rem; font-weight:700; margin-right:7px; vertical-align:middle;
+}
+.step-btn.active{background:#eef4fc; color:var(--accent-deep); font-weight:600;}
+.step-btn.active .n{border-color:var(--accent); background:var(--accent); color:#fff;}
+.step-btn.done .n{border-color:var(--good); background:var(--good); color:#fff;}
+.step-btn:disabled{opacity:.45; cursor:not-allowed;}
+.progress-track{height:3px; background:var(--grid);}
+.progress-fill{height:3px; background:var(--accent); width:0%; transition:width .4s;}
+
+/* ---------- sections ---------- */
+section.panel{display:none; padding-top:34px;}
+section.panel.visible{display:block;}
+h2.sec-title{font-size:1.45rem; margin-bottom:4px;}
+.sec-kicker{
+  font-size:.72rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--accent-deep); margin-bottom:6px;
+}
+.sec-time{
+  display:inline-block; font-size:.75rem; color:var(--ink2); background:#f0efec;
+  padding:3px 10px; border-radius:999px; margin:8px 0 18px;
+}
+.card{
+  background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius);
+  padding:22px 24px; margin-bottom:18px;
+}
+.card h3{font-size:1.02rem; margin-bottom:10px;}
+.card p{margin-bottom:10px; color:var(--ink);}
+.card p:last-child{margin-bottom:0;}
+.note{font-size:.85rem; color:var(--ink2);}
+.small{font-size:.8rem; color:var(--muted);}
+.letter{
+  font-size:.95rem; border-left:3px solid var(--axis); padding-left:18px;
+}
+.letter p{margin-bottom:12px;}
+.sig{margin-top:14px;}
+.sig b{display:block;}
+
+/* timeline */
+.timeline{list-style:none; margin:6px 0 0; position:relative; padding-left:22px;}
+.timeline::before{content:""; position:absolute; left:6px; top:6px; bottom:6px; width:2px; background:var(--grid);}
+.timeline li{position:relative; padding:0 0 14px 8px; font-size:.9rem;}
+.timeline li::before{
+  content:""; position:absolute; left:-20px; top:6px; width:10px; height:10px;
+  border-radius:50%; background:var(--surface); border:2.5px solid var(--accent);
+}
+.timeline li.bad::before{border-color:var(--critical);}
+.timeline li b{display:inline-block; min-width:86px; color:var(--ink2); font-weight:600; font-size:.8rem;}
+
+/* identity form */
+.idgrid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media(max-width:640px){.idgrid{grid-template-columns:1fr;}}
+label.f{display:block; font-size:.8rem; font-weight:600; color:var(--ink2); margin-bottom:5px;}
+input[type=text], textarea, select{
+  width:100%; font:inherit; font-size:.92rem; color:var(--ink);
+  border:1px solid var(--axis); border-radius:8px; padding:9px 12px; background:#fff;
+}
+input[type=text]:focus, textarea:focus, select:focus{outline:2px solid var(--seq200); border-color:var(--accent);}
+textarea{resize:vertical; min-height:96px;}
+.charcount{font-size:.72rem; color:var(--muted); text-align:right; margin-top:3px;}
+.charcount.ok{color:var(--goodtext); font-weight:600;}
+
+/* buttons */
+.btn{
+  display:inline-block; border:0; cursor:pointer; font:inherit; font-weight:600;
+  border-radius:8px; padding:10px 20px; font-size:.9rem;
+}
+.btn-primary{background:var(--accent); color:#fff;}
+.btn-primary:hover{background:var(--accent-deep);}
+.btn-primary:disabled{background:var(--axis); cursor:not-allowed;}
+.btn-ghost{background:transparent; color:var(--accent-deep); border:1px solid var(--axis);}
+.btn-ghost:hover{background:#f0efec;}
+.btn-danger{background:var(--critical); color:#fff;}
+.btn-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px;}
+
+/* ---------- evidence grid ---------- */
+.ev-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px;}
+.ev-card{
+  background:var(--surface); border:1px solid var(--grid); border-radius:var(--radius);
+  padding:16px 18px; cursor:pointer; text-align:left; font:inherit; position:relative;
+  transition:box-shadow .15s, transform .15s;
+}
+.ev-card:hover{box-shadow:0 3px 14px rgba(11,11,11,.08); transform:translateY(-1px);}
+.ev-card .eid{
+  font-size:.7rem; font-weight:700; letter-spacing:.1em; color:var(--muted);
+}
+.ev-card h4{font-size:.95rem; margin:5px 0 4px; line-height:1.3;}
+.ev-card .etype{font-size:.76rem; color:var(--ink2);}
+.ev-state{
+  position:absolute; top:14px; right:14px; font-size:.68rem; font-weight:700;
+  padding:2px 9px; border-radius:999px; letter-spacing:.04em;
+}
+.ev-state.new{background:#f0efec; color:var(--ink2);}
+.ev-state.open{background:#fdf3dc; color:#8a6100;}
+.ev-state.done{background:#e2f4e2; color:var(--goodtext);}
+
+/* evidence detail */
+.ev-detail{border-top:4px solid var(--ink);}
+.ev-detail .backlink{margin-bottom:14px;}
+.exhibit{
+  background:#fff; border:1px solid var(--grid); border-radius:8px;
+  padding:18px; margin:14px 0; overflow-x:auto;
+}
+.exhibit figcaption, .figcap{font-size:.78rem; color:var(--muted); margin-top:10px;}
+.exhibit table{border-collapse:collapse; width:100%; font-size:.86rem;}
+.exhibit th{
+  text-align:left; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--ink2); border-bottom:2px solid var(--axis); padding:7px 10px;
+}
+.exhibit td{border-bottom:1px solid var(--grid); padding:7px 10px; font-variant-numeric:tabular-nums;}
+.exhibit td.num{text-align:right;}
+.exhibit th.num{text-align:right;}
+tr.hl td{background:#fdeeee; font-weight:600;}
+.chatlog{font-size:.88rem;}
+.chatmsg{display:flex; gap:10px; margin-bottom:12px;}
+.chatmsg .avatar{
+  width:32px; height:32px; border-radius:7px; flex:0 0 32px;
+  display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:.8rem;
+}
+.chatmsg .who{font-weight:700; font-size:.8rem;}
+.chatmsg .when{color:var(--muted); font-weight:400; margin-left:6px; font-size:.72rem;}
+.slidebox{
+  background:#0d366b; color:#fff; border-radius:8px; padding:26px 28px; text-align:center;
+}
+.slidebox .big{font-size:2.3rem; font-weight:700;}
+.slidebox .lbl{font-size:.8rem; color:#9ec5f4; text-transform:uppercase; letter-spacing:.1em;}
+.slidegrid{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:14px;}
+.glossary{margin:14px 0;}
+.glossary summary{
+  cursor:pointer; font-size:.84rem; font-weight:600; color:var(--accent-deep);
+  padding:8px 0;
+}
+.glossary .gbody{font-size:.85rem; color:var(--ink2); padding:6px 0 4px 16px;}
+.glossary dt{font-weight:700; color:var(--ink); margin-top:8px;}
+.glossary dd{margin-left:0;}
+
+/* MCQ */
+.mcq{border:1px solid var(--grid); border-radius:8px; padding:16px 18px; margin:14px 0; background:#fff;}
+.mcq .qlabel{font-size:.72rem; font-weight:700; letter-spacing:.1em; color:var(--accent-deep); text-transform:uppercase;}
+.mcq .qtext{font-weight:600; margin:6px 0 12px;}
+.mcq .opt{
+  display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border:1px solid var(--grid);
+  border-radius:8px; margin-bottom:8px; cursor:pointer; font-size:.9rem;
+}
+.mcq .opt:hover{background:#f6f9fd;}
+.mcq .opt input{margin-top:3px;}
+.mcq .opt.sel{border-color:var(--accent); background:#eef4fc;}
+.mcq .opt.correct{border-color:var(--good); background:#e9f7e9;}
+.mcq .opt.wrong{border-color:var(--critical); background:#fdeeee;}
+.mcq.locked .opt{cursor:default;}
+.feedback{
+  border-radius:8px; padding:12px 14px; font-size:.87rem; margin-top:10px;
+}
+.feedback.good{background:#e9f7e9; color:#0a4d0a;}
+.feedback.bad{background:#fdeeee; color:#7a1f1f;}
+.feedback b{display:inline-flex; align-items:center; gap:6px;}
+
+/* block linking */
+.linkbox{border:1px dashed var(--axis); border-radius:8px; padding:16px 18px; margin-top:14px; background:#fbfbf9;}
+.linkbox.disabled{opacity:.5; pointer-events:none;}
+.blocktags{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+.blocktag{
+  border:1px solid var(--axis); background:#fff; border-radius:999px;
+  padding:5px 13px; font-size:.8rem; cursor:pointer; font:inherit;
+}
+.blocktag.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600;}
+
+/* ---------- BMC board ---------- */
+.bmc{
+  display:grid; gap:8px; margin:16px 0;
+  grid-template-columns:repeat(10,1fr);
+  grid-template-areas:
+    "kp kp ka ka vp vp cr cr cs cs"
+    "kp kp kr kr vp vp ch ch cs cs"
+    "co co co co co re re re re re";
+}
+@media(max-width:760px){
+  .bmc{grid-template-columns:1fr 1fr; grid-template-areas:
+    "kp ka" "kr vp" "cr ch" "cs cs" "co re";}
+}
+.bmc-block{
+  border:1px solid var(--grid); border-radius:8px; background:var(--surface);
+  padding:10px 12px; min-height:120px; display:flex; flex-direction:column; gap:6px;
+}
+.bmc-block h5{font-size:.74rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink2);}
+.bmc-block .chips{display:flex; flex-wrap:wrap; gap:4px; flex:1; align-content:flex-start;}
+.chip{
+  font-size:.66rem; font-weight:700; background:#eef4fc; color:var(--accent-deep);
+  padding:1px 7px; border-radius:4px; letter-spacing:.04em;
+}
+.bmc-block select{padding:5px 8px; font-size:.78rem;}
+.bmc-block.st-sehat{border-color:var(--good); border-width:2px;}
+.bmc-block.st-tertekan{border-color:var(--warning); border-width:2px;}
+.bmc-block.st-fatal{border-color:var(--critical); border-width:2px; background:#fffafa;}
+.stbadge{font-size:.68rem; font-weight:700;}
+.stbadge.sehat{color:var(--goodtext);} .stbadge.tertekan{color:#8a6100;} .stbadge.fatal{color:var(--critical);}
+
+.fatal-just{margin-top:14px;}
+.fatal-just .fj{margin-bottom:14px;}
+
+/* root vs symptom */
+.rs-item{
+  display:flex; gap:12px; align-items:center; border:1px solid var(--grid);
+  border-radius:8px; padding:12px 14px; margin-bottom:8px; background:#fff; font-size:.9rem;
+}
+.rs-item .stmt{flex:1;}
+.rs-item .picker{display:flex; gap:6px;}
+.rs-pick{
+  border:1px solid var(--axis); background:#fff; border-radius:999px;
+  padding:4px 12px; font-size:.76rem; cursor:pointer; font:inherit;
+}
+.rs-pick.on-akar{background:var(--critical); border-color:var(--critical); color:#fff; font-weight:700;}
+.rs-pick.on-gejala{background:var(--ink2); border-color:var(--ink2); color:#fff; font-weight:700;}
+.rs-item.rev-good{border-color:var(--good); background:#f4fbf4;}
+.rs-item.rev-bad{border-color:var(--critical); background:#fdf6f6;}
+.rs-why{font-size:.8rem; color:var(--ink2); margin:-2px 0 10px 2px; padding:8px 12px; border-left:3px solid var(--grid);}
+
+/* rank */
+.rankrow{display:flex; gap:10px; align-items:center; margin-bottom:10px;}
+.rankrow .rn{
+  width:30px; height:30px; border-radius:50%; background:var(--ink); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; flex:0 0 30px;
+}
+
+/* resep */
+.rx-block{border:1px solid var(--grid); border-radius:8px; padding:16px 18px; margin-bottom:14px; background:#fff;}
+.ind-item{
+  display:flex; gap:10px; align-items:flex-start; padding:9px 12px; border:1px solid var(--grid);
+  border-radius:8px; margin-bottom:8px; font-size:.88rem; cursor:pointer; background:#fff;
+}
+.ind-item.on{border-color:var(--accent); background:#eef4fc;}
+.ind-item input{margin-top:3px;}
+
+/* report */
+.score-tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:16px 0;}
+.tile{background:var(--surface); border:1px solid var(--grid); border-radius:10px; padding:16px 18px;}
+.tile .tv{font-size:1.9rem; font-weight:700; line-height:1.1;}
+.tile .tl{font-size:.75rem; color:var(--ink2); margin-top:4px;}
+.checklist{list-style:none;}
+.checklist li{padding:7px 0 7px 30px; position:relative; font-size:.9rem; border-bottom:1px solid var(--grid);}
+.checklist li::before{content:"✕"; position:absolute; left:6px; color:var(--critical); font-weight:700;}
+.checklist li.ok::before{content:"✓"; color:var(--good);}
+.verifcode{
+  font-family:ui-monospace,Menlo,Consolas,monospace; background:#0b0b0b; color:#7ef07e;
+  padding:4px 12px; border-radius:6px; letter-spacing:.15em; font-size:1rem;
+}
+
+/* charts */
+.viz-root{background:var(--surface);}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+#tooltip{
+  position:fixed; z-index:99; pointer-events:none; background:#0b0b0b; color:#fff;
+  font-size:.76rem; padding:6px 10px; border-radius:6px; opacity:0; transition:opacity .1s;
+  max-width:240px;
+}
+#tooltip b{color:#9ec5f4;}
+
+/* toast + savebar */
+#toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:98;
+  background:#0b0b0b; color:#fff; padding:10px 20px; border-radius:999px;
+  font-size:.84rem; opacity:0; transition:opacity .25s; pointer-events:none;
+}
+.savenote{font-size:.72rem; color:var(--muted);}
+.locknote{
+  background:#fdf3dc; border:1px solid #f0d79b; color:#6b4c00; border-radius:8px;
+  padding:12px 16px; font-size:.86rem; margin-bottom:16px;
+}
+.oknote{
+  background:#e9f7e9; border:1px solid #bfe5bf; color:#0a4d0a; border-radius:8px;
+  padding:12px 16px; font-size:.86rem; margin-bottom:16px;
+}
+@media print{
+  .stepper, .btn, .casehead{display:none;}
+  section.panel{display:block !important;}
+}
+</style>
+</head>
+<body>
+
+<header class="casehead">
+  <div class="wrap">
+    <div class="stamp">Berkas Kasus № PM-2025-114 · Rahasia</div>
+    <h1>AUTOPSI STARTUP</h1>
+    <p class="sub">PT Kilat Segar Indonesia (“PasarKilat”) berhenti beroperasi November 2025 setelah membakar dana investor Rp 280 miliar dalam 30 bulan. Tugasmu: bedah jasadnya, temukan sebab kematiannya, dan tulis resep yang bisa menyelamatkannya.</p>
+    <div class="meta-row">
+      <span>Mata kuliah <b>COMP8063041 · Data Science for Economics and Business</b></span>
+      <span>Sesi <b>10 · Evaluating Strategy Using Business Model Canvas</b></span>
+      <span>Estimasi <b>±150 menit</b></span>
+      <span>Mode <b>Asinkronus · Individu</b></span>
+    </div>
+  </div>
+</header>
+
+<nav class="stepper" aria-label="Tahapan">
+  <div class="wrap" id="stepBtns"></div>
+  <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+</nav>
+
+<main class="wrap">
+  <section class="panel" id="panel-0"></section>
+  <section class="panel" id="panel-1"></section>
+  <section class="panel" id="panel-2"></section>
+  <section class="panel" id="panel-3"></section>
+  <section class="panel" id="panel-4"></section>
+</main>
+
+<div id="tooltip" role="tooltip"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   AUTOPSI STARTUP · Sesi 10 COMP8063041
+   Bagian data: kasus, bukti, pertanyaan, pernyataan, indikator
+   ============================================================ */
+
+const BLOCKS = [
+  {id:'kp', name:'Key Partnerships'},
+  {id:'ka', name:'Key Activities'},
+  {id:'kr', name:'Key Resources'},
+  {id:'vp', name:'Value Proposition'},
+  {id:'cr', name:'Customer Relationships'},
+  {id:'ch', name:'Channels'},
+  {id:'cs', name:'Customer Segments'},
+  {id:'co', name:'Cost Structure'},
+  {id:'re', name:'Revenue Streams'},
+];
+const BLOCK_NAME = Object.fromEntries(BLOCKS.map(b=>[b.id,b.name]));
+
+/* ---------- helper referensi dipanggil saat render (didefinisikan di bagian logika) ---------- */
+
+const EVIDENCE = [
+{
+  id:'E01', title:'Slide dek investor Q3 2024', type:'Dokumen internal',
+  source:'Materi rapat dewan direksi, Oktober 2024',
+  intro:'Slide andalan yang dipresentasikan manajemen ke investor tiga kuartal sebelum gagal menggalang Series B.',
+  exhibit(){ return `
+    <div class="slidebox">
+      <div class="lbl">PasarKilat · Board Update Q3 2024</div>
+      <div class="slidegrid">
+        <div><div class="big">+28%</div><div class="lbl">Pertumbuhan GMV bulanan (MoM)</div></div>
+        <div><div class="big">1,2 jt</div><div class="lbl">Pengguna terdaftar</div></div>
+        <div><div class="big">38</div><div class="lbl">Dark store · 10 kota</div></div>
+        <div><div class="big">96%</div><div class="lbl">Fulfilment rate</div></div>
+      </div>
+      <p style="margin-top:18px;font-size:.85rem;color:#9ec5f4">“Kita on-track menjadi platform grocery instan #1 di Indonesia.”</p>
+    </div>
+    <p class="figcap">Reproduksi slide 3 dari 24. Tidak ada slide tentang retensi, margin kontribusi, atau CAC di dek ini.</p>`;},
+  glossary:[
+    ['GMV (Gross Merchandise Value)','Total nilai barang yang terjual lewat platform, sebelum dikurangi diskon, biaya, dan retur. GMV bukan pendapatan, apalagi laba.'],
+    ['Vanity metric','Metrik yang terlihat mengesankan tapi tidak menggambarkan kesehatan ekonomi bisnis dan tidak bisa menjadi dasar keputusan.'],
+  ],
+  mcqs:[{
+    qid:'E01Q1',
+    q:'Investor awal menyimpulkan dari slide ini bahwa bisnis sehat. Apa cacat paling mendasar dari kesimpulan itu?',
+    opts:[
+      'GMV tidak memperhitungkan efek musiman belanja, jadi angkanya bias ke atas',
+      'Angka 1,2 juta pengguna terlalu kecil untuk ukuran pasar Indonesia',
+      'GMV dan pengguna terdaftar tidak mengatakan apa pun soal retensi dan margin; keduanya bisa tumbuh cepat persis ketika perusahaan membakar uang makin cepat',
+      'Pertumbuhan 28% MoM mustahil dipertahankan secara matematis, jadi pasti salah hitung',
+    ],
+    correct:2,
+    explain:'Semua metrik di slide ini adalah metrik volume atau input yang bisa dibeli dengan subsidi. Pertumbuhan GMV yang dibiayai voucher justru mempercepat kerugian. Yang absen dari dek ini (retensi, margin kontribusi, CAC) persis metrik yang menentukan hidup-mati perusahaan.',
+  }],
+},
+{
+  id:'E02', title:'Kurva retensi kohort: organik vs promo', type:'Analitik produk',
+  source:'Data warehouse, kohort Jan 2024 – Jun 2025',
+  intro:'Persentase pengguna yang masih bertransaksi pada bulan ke-n setelah order pertama, dipisah menurut kanal akuisisi.',
+  exhibit(){ return svgLineChart({
+    title:'Retensi kohort per bulan sejak order pertama (%)',
+    xlabels:['M0','M1','M2','M3','M4','M5','M6'],
+    ymax:100, yfmt:v=>v+'%',
+    series:[
+      {name:'Organik / rujukan', color:'var(--s1)', values:[100,34,27,24,22,21,21]},
+      {name:'Promo / iklan berbayar', color:'var(--s2)', values:[100,19,10,7,5,4,4]},
+    ],
+    cap:'Rata-rata tertimbang seluruh kohort pada periode tersebut. 81% pengguna baru pada 2025 berasal dari kanal berbayar.'
+  });},
+  glossary:[
+    ['Retensi kohort','Mengikuti sekelompok pengguna yang mulai pada bulan yang sama, lalu mengukur berapa persen yang masih aktif pada tiap bulan berikutnya. Cara paling jujur membaca kebiasaan pengguna.'],
+    ['Kurva mendatar (plateau)','Titik ketika kurva berhenti turun. Ketinggian plateau menunjukkan berapa banyak pengguna yang benar-benar membentuk kebiasaan.'],
+  ],
+  mcqs:[{
+    qid:'E02Q1',
+    q:'Apa kesimpulan yang paling tepat dari kurva ini?',
+    opts:[
+      'Retensi PasarKilat wajar, karena semua kurva kohort di industri mana pun pasti menurun',
+      'Kohort promo nyaris habis dalam 3 bulan; sebagian besar “pertumbuhan pengguna” sebenarnya menyewa pengguna dengan subsidi, bukan membangun kebiasaan belanja',
+      'Kohort organik justru yang bermasalah karena hanya bertahan di 21%',
+      'Kedua kohort tidak bisa dibandingkan karena ukuran sampelnya berbeda',
+    ],
+    correct:1,
+    explain:'Semua kurva retensi memang menurun; yang menentukan adalah di mana kurva mendatar. Organik mendatar di 21% (cukup sehat untuk e-grocery), promo di 4% (nyaris nol). Karena 81% pengguna baru datang dari kanal berbayar, mesin pertumbuhan perusahaan hampir seluruhnya berdiri di atas kohort yang menguap.',
+  }],
+},
+{
+  id:'E03', title:'Confusion matrix model prediksi churn', type:'Output model ML',
+  source:'Laporan tim data science, evaluasi holdout n = 10.000, Maret 2025',
+  intro:'Model klasifikasi untuk memprediksi pelanggan yang akan berhenti (churn) dalam 60 hari. Tim data melaporkan: “Akurasi 87%, model siap produksi.”',
+  exhibit(){ return confusionMatrix({
+    tp:360, fn:1140, fp:150, tn:8350,
+    posLabel:'Churn', negLabel:'Tidak churn',
+    cap:'Baris = kondisi sebenarnya, kolom = prediksi model. Dari 10.000 pelanggan holdout, 1.500 (15%) benar-benar churn.'
+  });},
+  glossary:[
+    ['Akurasi','Proporsi seluruh prediksi yang benar = (TP+TN)/total. Menyesatkan ketika kelas tidak seimbang.'],
+    ['Recall (kelas churn)','Dari semua pelanggan yang benar-benar churn, berapa persen yang berhasil ditangkap model = TP/(TP+FN).'],
+    ['Presisi (kelas churn)','Dari semua yang diprediksi churn, berapa persen yang benar = TP/(TP+FP).'],
+    ['Class imbalance','Kondisi ketika satu kelas jauh lebih banyak dari kelas lain (di sini 85:15), sehingga model bisa “menang” hanya dengan menebak kelas mayoritas.'],
+  ],
+  mcqs:[{
+    qid:'E03Q1',
+    q:'Tim CRM ingin memakai model ini untuk menargetkan kampanye retensi ke pelanggan yang akan churn. Metrik mana yang paling menentukan berguna-tidaknya model untuk tujuan itu?',
+    opts:[
+      'Recall kelas churn: berapa persen calon churner yang berhasil ditangkap model',
+      'Akurasi keseluruhan, karena merangkum semua sel matriks',
+      'Jumlah fitur dan kompleksitas arsitektur model',
+      'Akurasi pada kelas “tidak churn”, karena kelasnya paling besar',
+    ],
+    correct:0,
+    explain:'Untuk kampanye retensi, biaya terbesar adalah churner yang lolos tak terdeteksi (false negative). Model ini hanya menangkap 360 dari 1.500 churner (recall 24%): 76% pelanggan yang akan pergi tidak pernah tersentuh kampanye. Akurasi 87% tidak menolong tim CRM sama sekali.',
+  },{
+    qid:'E03Q2',
+    q:'Mengapa klaim “akurasi 87%” menyesatkan pada kasus ini?',
+    opts:[
+      'Karena dataset holdout 10.000 terlalu kecil untuk menghitung akurasi',
+      'Karena akurasi hanya boleh dipakai untuk model regresi, bukan klasifikasi',
+      'Karena data holdout kemungkinan besar bocor ke data latih',
+      'Karena 85% pelanggan memang tidak churn: model bodoh yang menebak “tidak churn” untuk semua orang pun akurasinya sudah 85%',
+    ],
+    correct:3,
+    explain:'Dengan kelas 85:15, baseline naif sudah 85%. Akurasi 87% berarti model hanya sedikit lebih baik dari tidak punya model sama sekali. Pada data tidak seimbang, metrik per kelas (recall, presisi) yang harus dibaca; angka agregat menyembunyikan kegagalan di kelas yang justru paling penting.',
+  }],
+},
+{
+  id:'E04', title:'Error forecast permintaan per kategori', type:'Output model ML',
+  source:'Evaluasi model demand forecasting, rata-rata 6 bulan terakhir',
+  intro:'Model peramalan permintaan untuk keputusan stok harian tiap dark store. Laporan tim data: “MAPE keseluruhan 16%, forecast andal.”',
+  exhibit(){ return svgBarH({
+    title:'MAPE per kategori produk (%)',
+    rows:[
+      {label:'Sayur & buah segar', value:41, hl:true},
+      {label:'Protein segar (daging, ikan, telur)', value:34, hl:true},
+      {label:'Produk beku', value:17},
+      {label:'Minuman', value:12},
+      {label:'Kebutuhan rumah tangga', value:10},
+      {label:'Makanan kemasan', value:9},
+    ],
+    max:50, fmt:v=>v+'%',
+    cap:'MAPE tertimbang keseluruhan: 16%. Akibat error kategori segar: 22% nilai pembelian produk segar terbuang (spoilage), setara Rp 3,1 miliar per bulan pada puncaknya.'
+  });},
+  glossary:[
+    ['MAPE (Mean Absolute Percentage Error)','Rata-rata persentase selisih antara ramalan dan realisasi. MAPE 41% berarti ramalan rata-rata meleset 41% dari kenyataan.'],
+    ['Spoilage','Produk segar yang kedaluwarsa/rusak sebelum terjual. Pada grocery, ini konsekuensi langsung dari forecast yang meleset ke atas.'],
+  ],
+  mcqs:[{
+    qid:'E04Q1',
+    q:'Apa yang salah dari kesimpulan “MAPE keseluruhan 16%, forecast andal”?',
+    opts:[
+      'MAPE 16% terlalu tinggi untuk dianggap andal di industri mana pun',
+      'Angka agregat menyembunyikan kegagalan di kategori segar (MAPE 41%), padahal kategori segar adalah alasan utama orang belanja instan sekaligus sumber waste terbesar',
+      'MAPE seharusnya dihitung per minggu, bukan per bulan',
+      'Error forecast tidak berdampak ke biaya karena stok bisa diretur ke supplier',
+    ],
+    correct:1,
+    explain:'Rata-rata tertimbang didominasi kategori kemasan yang mudah diramal dan tidak bisa busuk. Justru di kategori yang menentukan nilai (segar) dan menanggung risiko (spoilage), model gagal. Membaca metrik ML tanpa memecahnya menurut segmen yang relevan secara bisnis adalah salah baca, meski angkanya benar.',
+  }],
+},
+{
+  id:'E05', title:'Unit economics per order', type:'Data keuangan',
+  source:'Analisis controller internal, kuartal terakhir sebelum tutup',
+  intro:'Rata-rata ekonomi satu order, sebelum biaya akuisisi pelanggan dan biaya tetap dark store.',
+  exhibit(){ return unitEconChart();},
+  glossary:[
+    ['Margin kontribusi','Sisa uang dari satu order setelah semua biaya variabel order itu dibayar. Kalau negatif, tiap order menambah kerugian: makin laris, makin rugi.'],
+    ['AOV (Average Order Value)','Nilai rata-rata satu keranjang belanja.'],
+  ],
+  mcqs:[{
+    qid:'E05Q1',
+    q:'Dari struktur biaya ini, pernyataan mana yang paling tepat?',
+    opts:[
+      'Masalah utamanya diskon: hapus diskon, maka setiap order langsung menguntungkan',
+      'Kerugian per order tidak masalah selama volume terus tumbuh, karena skala akan menurunkannya',
+      'Bahkan tanpa diskon sama sekali, margin produk Rp 12.200 tetap tidak menutup biaya layanan Rp 19.300; keranjang grocery terlalu kecil untuk menanggung ongkos pengiriman instan; masalahnya struktural',
+      'Menaikkan AOV mudah: cukup tambah anggaran iklan',
+    ],
+    correct:2,
+    explain:'Tanpa diskon pun order masih rugi Rp 7.100. Delivery dan picking adalah biaya per order yang hampir tetap, sedangkan margin bergantung pada ukuran keranjang. Model 15 menit justru mendorong keranjang kecil (beli mendesak, bukan belanja mingguan), sebuah kontradiksi internal di jantung model bisnisnya.',
+  }],
+},
+{
+  id:'E06', title:'Tren biaya akuisisi pelanggan (CAC)', type:'Analitik pemasaran',
+  source:'Dashboard growth, 2023–2025',
+  intro:'Biaya pemasaran blended per pelanggan baru yang berhasil diakuisisi, per semester.',
+  exhibit(){ return svgLineChart({
+    title:'CAC blended per pelanggan baru (Rp ribu)',
+    xlabels:['S1-23','S2-23','S1-24','S2-24','S1-25'],
+    ymax:220, yfmt:v=>'Rp'+v+'rb',
+    series:[{name:'CAC blended', color:'var(--s1)', values:[38,55,92,148,195]}],
+    cap:'Konteks: 74% dari seluruh order memakai voucher; 81% pengguna baru 2025 datang dari kanal berbayar.'
+  });},
+  glossary:[
+    ['CAC (Customer Acquisition Cost)','Total belanja pemasaran dibagi jumlah pelanggan baru. “Blended” = mencampur pelanggan organik dan berbayar.'],
+    ['LTV : CAC','Perbandingan nilai seumur hidup pelanggan terhadap biaya mendapatkannya. Bisnis sehat umumnya butuh rasio ≥ 3.'],
+  ],
+  mcqs:[{
+    qid:'E06Q1',
+    q:'Gabungkan bukti ini dengan kurva kohort (E02). Apa artinya bagi mesin pertumbuhan PasarKilat?',
+    opts:[
+      'CAC yang naik adalah hal normal seiring skala dan tidak perlu dikhawatirkan',
+      'Perusahaan membayar makin mahal (5x lipat) untuk pelanggan yang makin cepat hilang; mesin pertumbuhannya secara ekonomi memakan dirinya sendiri',
+      'Masalahnya ada pada kreatif iklan yang kurang menarik, bukan pada strategi',
+      'Solusinya menaikkan anggaran pemasaran agar CAC turun karena skala',
+    ],
+    correct:1,
+    explain:'CAC naik 5x sementara pelanggan yang dibeli (kohort promo) menguap dalam 3 bulan dengan margin kontribusi per order yang negatif. Berarti nilai seumur hidup pelanggan berbayar hampir pasti negatif: tiap rupiah marketing memperbesar lubang, bukan menutupnya.',
+  }],
+},
+{
+  id:'E07', title:'Dashboard sistem rekomendasi', type:'Output model ML',
+  source:'Laporan eksperimen tim data science, April 2025',
+  intro:'Sistem rekomendasi produk (“Sering dibeli bersama”) diluncurkan untuk menaikkan ukuran keranjang. Tim menyebutnya sukses karena CTR terus naik.',
+  exhibit(){ return `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+      <div class="tile"><div class="tv">12,4%</div><div class="tl">CTR widget rekomendasi (naik dari 8,1%)</div></div>
+      <div class="tile"><div class="tv">+Rp 1.100</div><div class="tl">Estimasi tambahan AOV per order (uji A/B)</div></div>
+      <div class="tile"><div class="tv">p = 0,31</div><div class="tl">Signifikansi uji A/B terhadap AOV</div></div>
+      <div class="tile"><div class="tv">−800 s.d. +2.900</div><div class="tl">Interval kepercayaan 95% tambahan AOV (Rp)</div></div>
+    </div>
+    <p class="figcap">Uji A/B: 50/50 split, 3 minggu, n = 214.000 order. Metrik utama yang dilaporkan ke manajemen: CTR.</p>`;},
+  glossary:[
+    ['CTR (Click-Through Rate)','Persentase tayangan widget yang diklik. Metrik proksi: mengukur perhatian, bukan uang.'],
+    ['Interval kepercayaan memuat nol','Jika rentang estimasi efek mencakup nol (di sini −800 s.d. +2.900), data tidak cukup untuk menyimpulkan ada efek sama sekali.'],
+  ],
+  mcqs:[{
+    qid:'E07Q1',
+    q:'Mengapa klaim “recommender sukses” lemah, padahal CTR-nya naik?',
+    opts:[
+      'Karena CTR yang baik untuk e-commerce seharusnya di atas 50%',
+      'Karena sistem rekomendasi memang tidak pernah berguna untuk produk grocery',
+      'Karena uji A/B menunjukkan tambahan AOV tidak berbeda signifikan dari nol (interval kepercayaannya memuat nol); klik bukan uang: metrik proksi dirayakan, metrik hasil diabaikan',
+      'Karena p-value 0,31 membuktikan ada bug pada kode model',
+    ],
+    correct:2,
+    explain:'CTR mengukur perhatian, bukan dampak ekonomi. Ujinya sendiri jujur: efek ke AOV tidak terbedakan dari nol. Memilih metrik proksi yang bagus dan mengubur metrik hasil yang buruk adalah pola klasik salah pakai data science: model “berhasil” di dashboard, gagal di laporan laba rugi.',
+  }],
+},
+{
+  id:'E08', title:'Realisasi janji pengiriman 15 menit', type:'Data operasional',
+  source:'Log pengiriman, Januari–Juni 2025',
+  intro:'Distribusi waktu antar aktual dibanding janji layanan “tiba dalam 15 menit” yang menjadi tagline utama perusahaan.',
+  exhibit(){ return svgSlaChart();},
+  glossary:[
+    ['Median vs P90','Median = titik tengah (separuh order lebih lama dari ini). P90 = 90% order lebih cepat dari angka ini; 10% lebih lama. Janji layanan harus dinilai pada ekor distribusi, bukan hanya tengahnya.'],
+  ],
+  mcqs:[{
+    qid:'E08Q1',
+    q:'Bacaan yang tepat atas data ini?',
+    opts:[
+      'Median kota ekspansi masih cukup dekat dengan 15 menit, jadi janji layanan relatif terpenuhi',
+      'P90 tidak relevan karena nilai ekstrem seharusnya dibuang dari analisis',
+      'Masalahnya perilaku kurir yang kurang cepat, bukan desain jaringan',
+      'Separuh order di kota ekspansi tiba hampir dua kali lipat dari janji, dan 1 dari 10 order nyaris 50 menit; janji inti value proposition justru rusak di pasar yang baru dibayar mahal untuk direbut',
+    ],
+    correct:3,
+    explain:'Janji “15 menit” hanya tercapai di Bandung, tempat kepadatan dark store memadai. Ekspansi cepat membuat tiap kota baru beroperasi di bawah kepadatan minimum, sehingga produk intinya (kecepatan) tidak terkirim persis di pasar yang menyerap biaya ekspansi terbesar. Pelanggaran janji dinilai di ekor distribusi (P90), karena di sanalah pengalaman buruk yang diceritakan pelanggan ke orang lain.',
+  }],
+},
+{
+  id:'E09', title:'Survei keluar pelanggan churn', type:'Riset pelanggan',
+  source:'Survei via WhatsApp ke pelanggan nonaktif ≥60 hari, n = 1.204, Mei 2025',
+  intro:'Alasan utama berhenti memakai PasarKilat (satu jawaban utama per responden), plus satu temuan perilaku.',
+  exhibit(){ return svgBarH({
+    title:'“Apa alasan utama kamu berhenti belanja di PasarKilat?” (% responden)',
+    rows:[
+      {label:'Harga normal lebih mahal dari minimarket / pasar', value:54, hl:true},
+      {label:'Aplikasi sering kosong stoknya', value:22},
+      {label:'Pengiriman lebih lambat dari janji', value:12},
+      {label:'Pindah ke platform lain', value:8},
+      {label:'Lainnya', value:4},
+    ],
+    max:60, fmt:v=>v+'%',
+    cap:'Temuan tambahan: 61% responden mengaku “hanya belanja saat ada promo”. Hanya 6% menyebut kecepatan 15 menit sebagai alasan mereka dulu mulai memakai aplikasi.'
+  });},
+  glossary:[
+    ['Willingness to pay','Kesediaan pelanggan membayar untuk sebuah manfaat. Manfaat yang dikagumi belum tentu manfaat yang dibayar.'],
+  ],
+  mcqs:[{
+    qid:'E09Q1',
+    q:'54% berhenti karena harga, hanya 12% karena kecepatan pengiriman, dan 61% hanya belanja saat promo. Apa implikasinya bagi value proposition PasarKilat?',
+    opts:[
+      'Pelanggan Indonesia tidak menghargai kecepatan pengiriman untuk jenis belanja apa pun',
+      'Survei ini tidak valid karena respondennya orang yang sudah berhenti',
+      'Solusinya jelas: turunkan harga permanen di bawah minimarket',
+      'Untuk belanja dapur rutin, kesediaan membayar premium demi kecepatan 15 menit ternyata rendah; nilai yang dijual perusahaan bukan nilai yang dibeli pelanggan',
+    ],
+    correct:3,
+    explain:'Kecepatan 15 menit mahal untuk disediakan (kepadatan dark store, kurir siaga) tetapi hanya sedikit pelanggan yang membayarnya; mereka datang karena promo dan pergi karena harga. Ini kegagalan kecocokan nilai-pasar (value-market fit), bukan kegagalan eksekusi. Menurunkan harga permanen (opsi c) hanya mempercepat kebangkrutan selama struktur biaya tidak berubah.',
+  }],
+},
+{
+  id:'E10', title:'Log percakapan internal #data-team', type:'Dokumen internal',
+  source:'Arsip Slack, Desember 2024 (diserahkan kurator kepailitan)',
+  intro:'Percakapan antara Head of Data Science (HD), Chief Marketing Officer (CMO), dan seorang data scientist (DS).',
+  exhibit(){ return `
+    <div class="chatlog">
+      <div class="chatmsg"><div class="avatar" style="background:var(--seq500)">HD</div><div><div class="who">Head of Data <span class="when">Sen 14.02</span></div>Model churn v2 sudah live 3 bulan. Tapi gue cek log: tim CRM belum sekali pun pull skor risikonya. Campaign retensi tetap blast ke semua user.</div></div>
+      <div class="chatmsg"><div class="avatar" style="background:var(--s2)">DS</div><div><div class="who">Data Scientist <span class="when">Sen 14.05</span></div>Sama kayak forecast model. Kepala dark store bilang lebih percaya feeling supervisor buat order stok harian. Output kita cuma jadi slide bulanan.</div></div>
+      <div class="chatmsg"><div class="avatar" style="background:var(--ink2)">CMO</div><div><div class="who">CMO <span class="when">Sen 14.20</span></div>Guys, fokus dulu. Target kuartal ini akuisisi 300rb user baru buat cerita Series B. Retention bisa kita urus setelah funding aman.</div></div>
+      <div class="chatmsg"><div class="avatar" style="background:var(--seq500)">HD</div><div><div class="who">Head of Data <span class="when">Sen 14.31</span></div>Noted. Tapi tolong dicatat di risalah: kita punya model yang bisa jalan, yang nggak ada itu keputusan yang mau pakai.</div></div>
+    </div>`;},
+  glossary:[
+    ['Last-mile problem (analytics)','Kegagalan menghubungkan output analitik ke keputusan dan tindakan nyata. Penyebab kegagalan proyek data paling umum, bukan kualitas modelnya.'],
+  ],
+  mcqs:[{
+    qid:'E10Q1',
+    q:'Percakapan ini adalah contoh dari kegagalan jenis apa?',
+    opts:[
+      'Kegagalan teknis: model kurang akurat sehingga wajar tidak dipakai',
+      'Kegagalan organisasi: output data science tidak terhubung ke keputusan dan insentif tim: model terbaik pun bernilai nol jika tidak ada keputusan yang memakainya',
+      'Kegagalan infrastruktur: server tidak sanggup melayani permintaan skor',
+      'Kegagalan pelanggan: mereka menolak untuk di-retensi',
+    ],
+    correct:1,
+    explain:'Tidak ada keluhan teknis di log ini. Insentif organisasi (target akuisisi untuk cerita fundraising) membuat output model tidak punya pelanggan internal. Ini tantangan penerapan data science yang paling sering diabaikan: adopsi organisasi, bukan akurasi model.',
+  }],
+},
+{
+  id:'E11', title:'Utilisasi dark store & realisasi payback', type:'Data operasional',
+  source:'Laporan operasional konsolidasi, Juni 2025',
+  intro:'Tingkat pemakaian kapasitas 38 dark store dan perbandingan rencana vs realisasi balik modal per store.',
+  exhibit(){ return `
+    ${svgBarH({
+      title:'Sebaran 38 dark store menurut utilisasi kapasitas order',
+      rows:[
+        {label:'< 25% kapasitas', value:9, hl:true},
+        {label:'25–35%', value:12, hl:true},
+        {label:'35–50%', value:8},
+        {label:'50–70%', value:6},
+        {label:'> 70%', value:3},
+      ],
+      max:14, fmt:v=>v+' store',
+      cap:''
+    })}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px">
+      <div class="tile"><div class="tv">14 bln</div><div class="tl">Target payback per dark store (rencana Series A)</div></div>
+      <div class="tile"><div class="tv">&gt; 40 bln</div><div class="tl">Realisasi payback median di kota ekspansi</div></div>
+    </div>
+    <p class="figcap">Sewa, listrik rantai dingin, dan staf tetap berjalan penuh berapa pun utilisasinya. 21 dari 38 store beroperasi di bawah 35% kapasitas.</p>`;},
+  glossary:[
+    ['Utilisasi kapasitas','Order aktual dibagi kapasitas order maksimum sebuah fasilitas. Utilisasi rendah = biaya tetap ditanggung sedikit order.'],
+    ['Payback period','Waktu yang dibutuhkan sampai akumulasi kontribusi sebuah store menutup investasi awalnya.'],
+  ],
+  mcqs:[{
+    qid:'E11Q1',
+    q:'21 dari 38 dark store berjalan di bawah 35% kapasitas dan payback molor dari 14 ke 40+ bulan. Diagnosis strategis yang paling tepat?',
+    opts:[
+      'Pemilihan lokasi dark store kurang tepat secara geografis',
+      'Seharusnya membangun gudang sentral yang lebih besar agar lebih efisien',
+      'Kapasitas (biaya tetap) dibangun mendahului permintaan yang terbukti: ekspansi dipercepat justru sebelum unit economics per kota tervalidasi',
+      'Utilisasi rendah adalah hal wajar untuk startup tahap awal di industri apa pun',
+    ],
+    correct:2,
+    explain:'Masalahnya bukan satu-dua lokasi salah pilih, melainkan urutan keputusan: biaya tetap disebar ke 10 kota sebelum satu kota pun membuktikan ekonomi yang sehat. Dana Series A membeli kapasitas, bukan pembelajaran. Ini kebalikan dari logika validasi bertahap yang dipelajari di design thinking.',
+  }],
+},
+{
+  id:'E12', title:'Surat penarikan term kredit supplier', type:'Dokumen eksternal',
+  source:'Korespondensi pengadaan, Agustus 2025',
+  intro:'Surat dari salah satu dari dua supplier produk segar utama (bersama-sama memasok 60% kebutuhan segar PasarKilat).',
+  exhibit(){ return `
+    <div class="letter" style="border-left-color:var(--critical)">
+      <p><b>Perihal: Perubahan syarat pembayaran, berlaku segera</b></p>
+      <p>Menindaklanjuti keterlambatan pembayaran atas tiga faktur berturut-turut (total Rp 4,2 miliar, terlambat 34–61 hari), dengan berat hati kami menghentikan fasilitas kredit 45 hari untuk PT Kilat Segar Indonesia.</p>
+      <p>Terhitung 1 September 2025, seluruh pengiriman mensyaratkan <b>pembayaran di muka (cash before delivery)</b>. Volume pengiriman kami sesuaikan dengan pembayaran yang diterima.</p>
+      <p class="sig"><b>CV Tani Maju Sejahtera</b>Pemasok sayur & buah, Jawa Barat</p>
+    </div>
+    <p class="figcap">Supplier segar utama kedua mengirim surat serupa tiga minggu kemudian. Kekosongan stok kategori segar naik dari 11% ke 29% dalam dua bulan berikutnya (bandingkan dengan keluhan “stok kosong” di E09).</p>`;},
+  glossary:[
+    ['Term kredit / trade credit','Kelonggaran membayar supplier beberapa hari setelah barang diterima. Sumber modal kerja termurah; hilangnya term memaksa perusahaan membayar tunai di muka.'],
+    ['Konsentrasi pemasok','Ketergantungan pada sedikit supplier. Efisien saat hubungan baik, rapuh saat kepercayaan rusak.'],
+  ],
+  mcqs:[{
+    qid:'E12Q1',
+    q:'Apa efek berantai yang paling tepat dari penarikan term kredit ini?',
+    opts:[
+      'Tidak signifikan, karena perusahaan bisa mencari supplier pengganti kapan saja',
+      'Modal kerja tersedot untuk bayar di muka → stok segar makin sering kosong → pengalaman pelanggan memburuk → churn naik; krisis kas dan krisis nilai saling mempercepat',
+      'Supplier melanggar kontrak sehingga masalah ini selesai di jalur hukum',
+      'Ini murni persoalan administrasi keuangan, tidak berkaitan dengan strategi',
+    ],
+    correct:1,
+    explain:'Konsentrasi 60% pasokan pada dua mitra membuat kepercayaan supplier menjadi infrastruktur bisnis. Begitu term ditarik, kas yang sudah kritis dipakai membayar di muka, stok segar (inti value proposition) kosong, dan pelanggan yang tersisa ikut pergi. Kematian startup jarang disebabkan satu luka; ini contoh bagaimana luka-luka saling menginfeksi.',
+  }],
+},
+];
+
+/* ---------- pernyataan akar vs gejala ---------- */
+const STATEMENTS = [
+  {id:'S1', text:'Margin kontribusi per order negatif (−Rp 16.500)', key:'gejala',
+   why:'Angka ini akibat, bukan sebab: ia lahir dari keranjang kecil + biaya layanan instan + subsidi, konsekuensi dari desain value proposition dan mesin pertumbuhan yang dipilih.'},
+  {id:'S2', text:'Pelanggan tidak bersedia membayar premium untuk kecepatan 15 menit pada belanja dapur rutin', key:'akar',
+   why:'Ini kegagalan kecocokan nilai-pasar, hulu dari hampir semua angka buruk lain: karena kecepatan tidak dibayar, pertumbuhan harus dibeli dengan promo dan harga tidak bisa menutup biaya.'},
+  {id:'S3', text:'CAC naik lima kali lipat dalam dua tahun', key:'gejala',
+   why:'CAC melonjak karena pengguna yang mudah direbut dengan subsidi sudah habis dan produk tidak menjual dirinya sendiri, gejala dari nilai yang tidak melekat, bukan penyakitnya.'},
+  {id:'S4', text:'Pertumbuhan ditopang promo dan iklan berbayar tanpa retensi organik yang terbentuk', key:'akar',
+   why:'Ini pilihan strategi yang diambil sadar (lihat E10: target akuisisi demi cerita fundraising). Mesin pertumbuhan sewaan menyembunyikan sinyal pasar yang sebenarnya selama dua tahun.'},
+  {id:'S5', text:'Ekspansi 38 dark store di 10 kota sebelum unit economics satu kota pun terbukti', key:'akar',
+   why:'Keputusan alokasi modal yang salah urutan: biaya tetap dikunci sebelum hipotesis nilai tervalidasi. Inilah yang mengubah kesalahan strategi menjadi kebangkrutan, bukan sekadar kegagalan produk.'},
+  {id:'S6', text:'Dua supplier utama menarik fasilitas kredit dan meminta pembayaran di muka', key:'gejala',
+   why:'Supplier menarik kepercayaan karena kas sudah kritis akibat kerugian menahun; ini domino yang jatuh belakangan, meski ia ikut mempercepat kematian.'},
+  {id:'S7', text:'Output model ML salah diinterpretasi (akurasi, CTR, MAPE agregat) dan tidak dipakai dalam keputusan', key:'akar',
+   why:'Bukan sekadar gejala: sistem peringatan dini perusahaan sengaja tidak didengarkan. Seandainya recall churn, kurva kohort, dan MAPE segar dibaca dengan benar pada 2024, masih ada waktu dan kas untuk berbelok.'},
+  {id:'S8', text:'Gagal menggalang pendanaan Series B pada pertengahan 2025', key:'gejala',
+   why:'Investor menolak karena angka-angka di atas; kegagalan fundraising adalah termometer, bukan penyakit. Perusahaan yang butuh dana eksternal terus-menerus untuk bertahan sudah sakit jauh sebelum ditolak.'},
+];
+
+/* ---------- indikator untuk bagian resep ---------- */
+const INDICATORS = [
+  {id:'I1', text:'GMV bulanan', hint:'volume transaksi kotor'},
+  {id:'I2', text:'Retensi bulan ke-1 kohort organik', hint:'kebiasaan yang terbentuk tanpa subsidi'},
+  {id:'I3', text:'Jumlah pengguna terdaftar kumulatif', hint:'ukuran basis pengguna'},
+  {id:'I4', text:'Margin kontribusi per order', hint:'ekonomi satu transaksi'},
+  {id:'I5', text:'Persentase order tanpa voucher', hint:'permintaan yang berdiri sendiri'},
+  {id:'I6', text:'Pendapatan total kuartalan', hint:'topline keuangan'},
+  {id:'I7', text:'MAPE forecast kategori segar', hint:'presisi operasi di kategori kritis'},
+  {id:'I8', text:'Jumlah kota yang dilayani', hint:'jejak ekspansi'},
+  {id:'I9', text:'Rasio kontribusi 6 bulan per pelanggan terhadap CAC', hint:'ekonomi mesin pertumbuhan'},
+  {id:'I10', text:'Skor NPS agregat seluruh pengguna', hint:'kepuasan rata-rata'},
+];
+
+const RUBRIK_ROWS = [
+  ['Cek pemahaman bukti (otomatis, percobaan pertama)', '13 poin'],
+  ['Klasifikasi akar vs gejala (otomatis)', '8 poin'],
+  ['Diagnosis blok fatal + justifikasi berbasis bukti', '24 poin'],
+  ['Rantai sebab-akibat akar masalah', '20 poin'],
+  ['Resep: kanvas tandingan + indikator + kriteria berhenti', '25 poin'],
+  ['Refleksi peran data science', '10 poin'],
+];
+
+/* ============================================================
+   Bagian logika: state, render, interaksi, laporan
+   ============================================================ */
+
+/* ---------- util ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtMin(sec){const m=Math.floor(sec/60);return m+' menit';}
+function djb2(str){let h=5381;for(let i=0;i<str.length;i++){h=((h<<5)+h+str.charCodeAt(i))>>>0;}return h.toString(16).padStart(8,'0').slice(-8).toUpperCase();}
+
+/* ---------- penyimpanan (localStorage dengan pengaman) ---------- */
+const STORE_KEY='autopsi_pasarkilat_v1';
+function storeGet(){try{const r=localStorage.getItem(STORE_KEY);return r?JSON.parse(r):null;}catch(e){return null;}}
+function storeSet(obj){try{localStorage.setItem(STORE_KEY,JSON.stringify(obj));return true;}catch(e){return false;}}
+function storeClear(){try{localStorage.removeItem(STORE_KEY);}catch(e){}}
+
+/* ---------- state ---------- */
+function freshState(){
+  return {
+    nama:'', nim:'', startedAt:null, activeSeconds:0, finishedAt:null,
+    step:0, maxStep:0,
+    ev:Object.fromEntries(EVIDENCE.map(e=>[e.id,{opened:false,mcq:{},links:[]}])),
+    blocks:Object.fromEntries(BLOCKS.map(b=>[b.id,{status:'',just:''}])),
+    rs:{picks:{},submitted:false},
+    rank:['','',''], chain:'',
+    rx:{choices:['','',''],texts:{},inds:[],indJust:'',kill:''},
+    refl:{r1:'',r2:''},
+  };
+}
+let S=storeGet()||freshState();
+let restored=!!storeGet() && !!S.startedAt;
+let saveTimer=null, saveOk=true;
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveOk=storeSet(S);const el=$('#savenote');if(el)el.textContent=saveOk?'Tersimpan otomatis di peramban ini':'Penyimpanan otomatis tidak tersedia: jangan tutup tab ini sebelum laporan diunduh';},350);}
+
+/* ---------- timer aktif ---------- */
+setInterval(()=>{if(document.visibilityState==='visible'&&S.startedAt&&!S.finishedAt){S.activeSeconds++;if(S.activeSeconds%20===0)save();}},1000);
+
+/* ---------- tooltip ---------- */
+document.addEventListener('mousemove',e=>{
+  const t=e.target.closest('[data-tip]');const tip=$('#tooltip');
+  if(t){tip.innerHTML=t.getAttribute('data-tip');tip.style.opacity='1';
+    const x=Math.min(e.clientX+14,window.innerWidth-250);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px';
+  } else tip.style.opacity='0';
+});
+
+/* ---------- toast ---------- */
+let toastT=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.opacity='1';clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity='0',2600);}
+
+/* ============================================================
+   GRAFIK (SVG string builders)
+   ============================================================ */
+function roundRight(x,y,w,h,r){r=Math.min(r,w,h/2);return `M${x} ${y} h${w-r} a${r} ${r} 0 0 1 ${r} ${r} v${h-2*r} a${r} ${r} 0 0 1 -${r} ${r} h${-(w-r)} z`;}
+
+function svgLineChart(cfg){
+  const W=680,H=300,L=64,R=195,T=34,B=40;
+  const iw=W-L-R, ih=H-T-B;
+  const n=cfg.xlabels.length;
+  const xp=i=>L+iw*i/(n-1);
+  const yp=v=>T+ih*(1-v/cfg.ymax);
+  const ticks=[0,.25,.5,.75,1].map(f=>f*cfg.ymax);
+  let g='';
+  ticks.forEach(v=>{g+=`<line x1="${L}" y1="${yp(v)}" x2="${L+iw}" y2="${yp(v)}" stroke="var(--grid)" stroke-width="1"/>`;
+    g+=`<text x="${L-8}" y="${yp(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${cfg.yfmt(v)}</text>`;});
+  cfg.xlabels.forEach((lb,i)=>{g+=`<text x="${xp(i)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(lb)}</text>`;});
+  let lines='';
+  cfg.series.forEach(s=>{
+    const pts=s.values.map((v,i)=>`${xp(i)},${yp(v)}`).join(' ');
+    lines+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.values.forEach((v,i)=>{lines+=`<circle cx="${xp(i)}" cy="${yp(v)}" r="4" fill="${s.color}" stroke="var(--surface)" stroke-width="2" data-tip="<b>${esc(s.name)}</b><br>${esc(cfg.xlabels[i])}: ${esc(String(cfg.yfmt(v)))}"/>`;});
+    const last=s.values[s.values.length-1];
+    lines+=`<circle cx="${L+iw+10}" cy="${yp(last)}" r="4" fill="${s.color}"/>`;
+    lines+=`<text x="${L+iw+18}" y="${yp(last)+4}" font-size="11.5" font-weight="600" fill="var(--ink2)">${esc(s.name)} · ${esc(String(cfg.yfmt(last)))}</text>`;
+  });
+  const legend = cfg.series.length>1
+    ? `<div style="display:flex;gap:16px;font-size:.78rem;color:var(--ink2);margin-bottom:6px">`+cfg.series.map(s=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${s.color};margin-right:5px"></span>${esc(s.name)}</span>`).join('')+`</div>`
+    : '';
+  return `<figure class="viz-root"><div style="font-size:.85rem;font-weight:600;margin-bottom:8px">${esc(cfg.title)}</div>${legend}
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="${esc(cfg.title)}">
+    <line x1="${L}" y1="${T+ih}" x2="${L+iw}" y2="${T+ih}" stroke="var(--axis)" stroke-width="1.5"/>${g}${lines}</svg>
+    ${cfg.cap?`<figcaption class="figcap">${esc(cfg.cap)}</figcaption>`:''}</figure>`;
+}
+
+function svgBarH(cfg){
+  const W=680,L=250,R=70,rowH=36,barH=18;
+  const H=cfg.rows.length*rowH+16;
+  const iw=W-L-R;
+  let g='';
+  cfg.rows.forEach((r,i)=>{
+    const y=8+i*rowH, w=Math.max(2,iw*r.value/cfg.max);
+    const col=r.hl?'var(--seq600)':'var(--seq300)';
+    g+=`<text x="${L-10}" y="${y+barH/2+4}" text-anchor="end" font-size="11.5" fill="${r.hl?'var(--ink)':'var(--ink2)'}" font-weight="${r.hl?'700':'400'}">${esc(r.label)}</text>`;
+    g+=`<path d="${roundRight(L,y,w,barH,4)}" fill="${col}" data-tip="<b>${esc(r.label)}</b><br>${esc(String(cfg.fmt(r.value)))}"/>`;
+    g+=`<text x="${L+w+8}" y="${y+barH/2+4}" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(String(cfg.fmt(r.value)))}</text>`;
+  });
+  return `<figure class="viz-root"><div style="font-size:.85rem;font-weight:600;margin-bottom:8px">${esc(cfg.title)}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="${esc(cfg.title)}">
+    <line x1="${L}" y1="4" x2="${L}" y2="${H-8}" stroke="var(--axis)" stroke-width="1.5"/>${g}</svg>
+    ${cfg.cap?`<figcaption class="figcap">${esc(cfg.cap)}</figcaption>`:''}</figure>`;
+}
+
+function confusionMatrix(cfg){
+  const tot=cfg.tp+cfg.fn+cfg.fp+cfg.tn;
+  const acc=((cfg.tp+cfg.tn)/tot*100).toFixed(1).replace('.',',');
+  const rec=(cfg.tp/(cfg.tp+cfg.fn)*100).toFixed(0);
+  const prec=(cfg.tp/(cfg.tp+cfg.fp)*100).toFixed(1).replace('.',',');
+  const cell=(v,bg,fg,note)=>`<td class="num" style="background:${bg};color:${fg};font-weight:700;padding:16px 14px;font-size:1.05rem">${v.toLocaleString('id-ID')}${note?`<div style="font-size:.68rem;font-weight:600;margin-top:2px">${note}</div>`:''}</td>`;
+  return `<div style="overflow-x:auto"><table style="border-collapse:collapse;min-width:420px">
+    <tr><th></th><th class="num">Prediksi: ${esc(cfg.posLabel)}</th><th class="num">Prediksi: ${esc(cfg.negLabel)}</th></tr>
+    <tr><th>Aktual: ${esc(cfg.posLabel)} (1.500)</th>${cell(cfg.tp,'var(--seq200)','var(--ink)','benar ditangkap (TP)')}${cell(cfg.fn,'#fdeeee','#7a1f1f','lolos tak terdeteksi (FN)')}</tr>
+    <tr><th>Aktual: ${esc(cfg.negLabel)} (8.500)</th>${cell(cfg.fp,'var(--seq100)','var(--ink)','salah tuduh (FP)')}${cell(cfg.tn,'var(--seq400)','#fff','benar diloloskan (TN)')}</tr>
+  </table></div>
+  <div class="score-tiles" style="margin-top:14px">
+    <div class="tile"><div class="tv">${acc}%</div><div class="tl">Akurasi keseluruhan (yang dilaporkan tim data)</div></div>
+    <div class="tile"><div class="tv" style="color:var(--critical)">${rec}%</div><div class="tl">Recall kelas churn: hanya ${cfg.tp} dari ${(cfg.tp+cfg.fn).toLocaleString('id-ID')} churner tertangkap</div></div>
+    <div class="tile"><div class="tv">${prec}%</div><div class="tl">Presisi kelas churn</div></div>
+  </div>
+  <p class="figcap">${esc(cfg.cap)}</p>`;
+}
+
+function unitEconChart(){
+  const rows=[
+    {label:'Margin produk (14% × AOV Rp 87.000)', v:12.2},
+    {label:'Biaya pengiriman per order', v:-14.5},
+    {label:'Picking & packing di dark store', v:-4.8},
+    {label:'Diskon & voucher rata-rata', v:-9.4},
+    {label:'Margin kontribusi per order', v:-16.5, net:true},
+  ];
+  const W=680,L=250,R=90,rowH=38,barH=18,H=rows.length*rowH+20;
+  const iw=W-L-R, maxAbs=18, cx=L+iw/2;
+  const sc=v=>Math.abs(v)/maxAbs*(iw/2);
+  let g=`<line x1="${cx}" y1="6" x2="${cx}" y2="${H-10}" stroke="var(--axis)" stroke-width="1.5"/>`;
+  rows.forEach((r,i)=>{
+    const y=10+i*rowH, w=sc(r.v);
+    const col=r.v>=0?'var(--seq450, #2a78d6)':(r.net?'var(--critical)':'#e34948');
+    const x=r.v>=0?cx:cx-w;
+    g+=`<text x="${L-10}" y="${y+barH/2+4}" text-anchor="end" font-size="11.5" fill="${r.net?'var(--ink)':'var(--ink2)'}" font-weight="${r.net?'700':'400'}">${esc(r.label)}</text>`;
+    g+=`<rect x="${x}" y="${y}" width="${Math.max(2,w)}" height="${barH}" rx="4" fill="${col}" data-tip="<b>${esc(r.label)}</b><br>${r.v>0?'+':''}Rp ${(r.v*1000).toLocaleString('id-ID')}"/>`;
+    const tx=r.v>=0?cx+w+8:cx-w-8;
+    g+=`<text x="${tx}" y="${y+barH/2+4}" text-anchor="${r.v>=0?'start':'end'}" font-size="11.5" font-weight="700" fill="${r.net?'var(--critical)':'var(--ink)'}">${r.v>0?'+':'−'}Rp ${Math.abs(r.v*1000).toLocaleString('id-ID')}</text>`;
+  });
+  return `<figure class="viz-root"><div style="font-size:.85rem;font-weight:600;margin-bottom:8px">Ekonomi satu order rata-rata (sebelum CAC dan biaya tetap dark store)</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Unit economics per order">${g}</svg>
+    <figcaption class="figcap">AOV Rp 87.000. Belum termasuk CAC (E06) dan biaya tetap 38 dark store (E11). Setiap order yang berhasil dilayani menambah kerugian Rp 16.500.</figcaption></figure>`;
+}
+
+function svgSlaChart(){
+  const groups=[
+    {label:'Bandung (kota asal, 2 tahun beroperasi)', med:14, p90:22},
+    {label:'9 kota ekspansi (rata-rata)', med:29, p90:48},
+  ];
+  const W=680,L=250,R=90,rowH=64,barH=16,H=groups.length*rowH+30,max=55,iw=W-L-R;
+  const sc=v=>iw*v/max;
+  let g='';
+  const px=L+sc(15);
+  g+=`<line x1="${px}" y1="6" x2="${px}" y2="${H-24}" stroke="var(--critical)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${px}" y="${H-8}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--critical)">janji: 15 mnt</text>`;
+  groups.forEach((gr,i)=>{
+    const y0=10+i*rowH;
+    g+=`<text x="${L-10}" y="${y0+barH+6}" text-anchor="end" font-size="11.5" fill="var(--ink2)">${esc(gr.label)}</text>`;
+    g+=`<path d="${roundRight(L,y0,sc(gr.med),barH,4)}" fill="var(--seq400)" data-tip="<b>${esc(gr.label)}</b><br>Median: ${gr.med} menit"/>`;
+    g+=`<text x="${L+sc(gr.med)+8}" y="${y0+barH/2+4}" font-size="11" font-weight="600" fill="var(--ink)">median ${gr.med} mnt</text>`;
+    const y1=y0+barH+6;
+    g+=`<path d="${roundRight(L,y1,sc(gr.p90),barH,4)}" fill="var(--seq700)" data-tip="<b>${esc(gr.label)}</b><br>P90: ${gr.p90} menit"/>`;
+    g+=`<text x="${L+sc(gr.p90)+8}" y="${y1+barH/2+4}" font-size="11" font-weight="600" fill="var(--ink)">P90 ${gr.p90} mnt</text>`;
+  });
+  return `<figure class="viz-root"><div style="font-size:.85rem;font-weight:600;margin-bottom:6px">Waktu antar aktual vs janji layanan (menit)</div>
+    <div style="display:flex;gap:16px;font-size:.78rem;color:var(--ink2);margin-bottom:6px">
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--seq400);margin-right:5px"></span>Median</span>
+      <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--seq700);margin-right:5px"></span>P90</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="SLA pengiriman">${g}</svg>
+    <figcaption class="figcap">Korelasi internal: pelanggan baru yang order pertamanya melewati 25 menit memiliki kemungkinan 2,3x lebih besar untuk tidak pernah order lagi.</figcaption></figure>`;
+}
+
+/* ============================================================
+   GATE / PROGRES
+   ============================================================ */
+const SECTION_META=[
+  {t:'Penugasan', time:15},
+  {t:'Ruang Bukti', time:60},
+  {t:'Papan Diagnosis', time:40},
+  {t:'Resep', time:25},
+  {t:'Laporan', time:10},
+];
+function identityDone(){return S.nama.trim().length>=3 && S.nim.trim().length>=5;}
+function evDone(e){const st=S.ev[e.id];return e.mcqs.every(m=>st.mcq[m.qid]) && st.links.length>=1;}
+function allEvDone(){return EVIDENCE.every(evDone);}
+function fatalBlocks(){return BLOCKS.filter(b=>S.blocks[b.id].status==='fatal');}
+function boardDone(){
+  const allSet=BLOCKS.every(b=>S.blocks[b.id].status);
+  const fb=fatalBlocks();
+  return allSet && fb.length>=2 && fb.length<=3 && fb.every(b=>S.blocks[b.id].just.trim().length>=200);
+}
+function rsDone(){return S.rs.submitted;}
+function rankDone(){return S.rank.every(r=>r) && new Set(S.rank).size===3 && S.chain.trim().length>=300;}
+function diagDone(){return boardDone()&&rsDone()&&rankDone();}
+function rxDone(){
+  const c=S.rx.choices;
+  return c.every(x=>x)&&new Set(c).size===3
+    && c.every(x=>(S.rx.texts[x]||'').trim().length>=150)
+    && S.rx.inds.length===3 && S.rx.indJust.trim().length>=150
+    && S.rx.kill.trim().length>=80;
+}
+function reflDone(){return S.refl.r1.trim().length>=200 && S.refl.r2.trim().length>=200;}
+function unlocked(i){
+  if(i<=0)return true;
+  if(i===1)return identityDone();
+  if(i===2)return identityDone()&&allEvDone();
+  if(i===3)return identityDone()&&allEvDone()&&diagDone();
+  if(i===4)return identityDone()&&allEvDone()&&diagDone()&&rxDone();
+  return false;
+}
+function progressPct(){
+  let p=0;
+  if(identityDone())p+=8;
+  const done=EVIDENCE.filter(evDone).length; p+=done/EVIDENCE.length*32;
+  if(boardDone())p+=12; if(rsDone())p+=8; if(rankDone())p+=10;
+  if(rxDone())p+=18; if(reflDone())p+=8; if(S.finishedAt)p+=4;
+  return Math.round(p);
+}
+
+/* ============================================================
+   NAVIGASI
+   ============================================================ */
+let currentEv=null;
+function renderStepper(){
+  const w=$('#stepBtns');
+  w.innerHTML=SECTION_META.map((m,i)=>{
+    const un=unlocked(i);
+    const doneCls=(i===0&&identityDone())||(i===1&&allEvDone())||(i===2&&diagDone())||(i===3&&rxDone())||(i===4&&S.finishedAt)?' done':'';
+    return `<button class="step-btn${S.step===i?' active':''}${doneCls}" data-step="${i}" ${un?'':'disabled'} title="${un?'':'Selesaikan tahap sebelumnya dulu'}"><span class="n">${i+1}</span>${m.t}</button>`;
+  }).join('');
+  $$('#stepBtns .step-btn').forEach(b=>b.addEventListener('click',()=>goto(+b.dataset.step)));
+  $('#progFill').style.width=progressPct()+'%';
+}
+function goto(i){
+  if(!unlocked(i))return;
+  S.step=i; S.maxStep=Math.max(S.maxStep,i); save();
+  if(i!==1)currentEv=null;
+  renderAll();
+  window.scrollTo({top:document.querySelector('.stepper').offsetTop,behavior:'smooth'});
+}
+function renderAll(){
+  renderStepper();
+  for(let i=0;i<5;i++){const p=$('#panel-'+i);p.classList.toggle('visible',S.step===i);}
+  [render0,render1,render2,render3,render4][S.step]();
+}
+
+/* ---------- pembantu form ---------- */
+function bindText(sel,get,set,counterSel,min){
+  const el=$(sel);if(!el)return;
+  el.value=get();
+  el.addEventListener('input',()=>{set(el.value);save();
+    if(counterSel){const c=$(counterSel);const len=el.value.trim().length;
+      c.textContent=len+' / '+min+' karakter minimum';c.classList.toggle('ok',len>=min);}
+    softRefresh();
+  });
+  if(counterSel){const c=$(counterSel);const len=el.value.trim().length;
+    c.textContent=len+' / '+min+' karakter minimum';c.classList.toggle('ok',len>=min);}
+}
+/* perbarui tombol/stepper tanpa membangun ulang seluruh panel (agar fokus ketik tidak hilang) */
+function softRefresh(){
+  renderStepper();
+  $$('[data-gate]').forEach(btn=>{
+    const g=btn.getAttribute('data-gate');
+    const ok=({board:boardDone,rank:rankDone,diag:diagDone,rx:rxDone,refl:reflDone})[g]?.();
+    if(typeof ok==='boolean')btn.disabled=!ok;
+  });
+}
+
+/* ============================================================
+   SECTION 0 · PENUGASAN
+   ============================================================ */
+function render0(){
+  const p=$('#panel-0');
+  p.innerHTML=`
+  <div class="sec-kicker">Tahap 1 dari 5</div>
+  <h2 class="sec-title">Surat Penugasan</h2>
+  <span class="sec-time">± ${SECTION_META[0].time} menit</span>
+  ${restored?`<div class="oknote">Progresmu sebelumnya berhasil dipulihkan. Lanjutkan dari tahap terakhir lewat navigasi di atas.</div>`:''}
+
+  <div class="card"><div class="letter">
+    <p><b>MERIDIAN ADVISORY</b><br><span class="small">Forensik Bisnis & Restrukturisasi</span></p>
+    <p>Kepada: Analis yang bertugas<br>Dari: Partner penanggung jawab<br>Klasifikasi: Rahasia klien</p>
+    <p>Arunika Ventures, investor utama Series A PasarKilat, menugaskan kita melakukan autopsi bisnis atas kegagalan investasinya. Dalam dua minggu mereka harus menjelaskan kepada para pemodal (LP) mengapa Rp 280 miliar menguap, dan memutuskan apakah tim pendiri yang sama layak didanai lagi untuk usaha berikutnya.</p>
+    <p>Yang mereka minta bukan kronologi. Mereka minta <b>diagnosis</b>: blok mana dari model bisnis ini yang sakit sejak awal, mana yang hanya gejala ikutan, dan sinyal apa di data yang sebenarnya sudah berbunyi jauh sebelum kematian. Perusahaan ini punya tim data science yang layak dan model machine learning yang berfungsi. Itu yang membuat kasus ini menarik: <b>mengapa semua itu tidak menyelamatkannya?</b></p>
+    <p>Seluruh berkas ada di Ruang Bukti: 12 artefak, dari output model sampai log percakapan internal. Baca semuanya. Jangan percaya klaim manajemen; percayai bukti.</p>
+    <p class="sig"><b>M.</b>Partner, Meridian Advisory</p>
+  </div></div>
+
+  <div class="card">
+    <h3>Profil jenazah</h3>
+    <p><b>PT Kilat Segar Indonesia (“PasarKilat”)</b> · Quick commerce grocery · Tagline: <i>“Belanja dapur, tiba 15 menit.”</i></p>
+    <ul class="timeline">
+      <li><b>Mar 2023</b> Berdiri di Bandung, 2 dark store. Pengguna awal antusias, NPS tinggi.</li>
+      <li><b>Sep 2023</b> Pendanaan tahap awal USD 3 juta. 5 dark store, retensi kota asal sehat.</li>
+      <li><b>Feb 2024</b> Series A USD 15 juta dari Arunika Ventures. Mandat: “rebut pasar sebelum pesaing”.</li>
+      <li><b>Mar–Des 2024</b> Ekspansi kilat: 38 dark store di 10 kota. Belanja iklan dan voucher naik 6x.</li>
+      <li class="bad"><b>Feb 2025</b> Pertumbuhan melambat, CAC melonjak, kas menipis. Mulai menyiapkan Series B.</li>
+      <li class="bad"><b>Jun 2025</b> Series B gagal. PHK 40% karyawan, tutup 11 dark store.</li>
+      <li class="bad"><b>Nov 2025</b> Berhenti beroperasi. Kurator ditunjuk.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Kanvas resmi versi manajemen (dari pitch deck Series B)</h3>
+    <p class="note">Ini model bisnis yang <i>diklaim</i> manajemen. Tugasmu menguji tiap blok terhadap bukti; jangan diterima begitu saja.</p>
+    <div class="bmc" id="claimedBmc"></div>
+  </div>
+
+  <div class="card">
+    <h3>Cara kerja berkas ini</h3>
+    <p class="note">1 · Buka 12 bukti di Ruang Bukti. Tiap bukti mengunci satu <b>cek pemahaman</b> (dinilai pada percobaan pertama) dan meminta kamu menautkannya ke blok Business Model Canvas yang terdampak.</p>
+    <p class="note">2 · Di Papan Diagnosis, tentukan kondisi 9 blok, pisahkan akar masalah dari gejala, dan bangun rantai sebab-akibat kematiannya.</p>
+    <p class="note">3 · Di Resep, mundur ke Februari 2024 (saat kas Series A masih utuh) dan tulis ulang kanvasnya, lengkap dengan indikator pemantau dan kriteria berhenti.</p>
+    <p class="note">4 · Unduh Laporan Autopsi-mu, lalu unggah ke LMS. Progres tersimpan otomatis di peramban ini: pakai perangkat dan peramban yang sama sampai selesai, dan hindari mode penyamaran (incognito).</p>
+  </div>
+
+  <div class="card">
+    <h3>Identitas analis</h3>
+    <div class="idgrid">
+      <div><label class="f" for="fNama">Nama lengkap</label><input type="text" id="fNama" autocomplete="name" placeholder="Nama sesuai daftar hadir"></div>
+      <div><label class="f" for="fNim">NIM</label><input type="text" id="fNim" inputmode="numeric" placeholder="Nomor induk mahasiswa"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnStart">Buka Ruang Bukti →</button>
+      <span class="savenote" id="savenote"></span>
+    </div>
+  </div>`;
+  /* kanvas klaim */
+  const CLAIM={kp:'Supplier segar lokal (2 mitra utama); kurir mitra saat jam puncak',ka:'Operasi dark store; forecasting & model ML; pemasaran performa',kr:'38 dark store; aplikasi + tim data science; merek “15 menit”',vp:'Belanja dapur lengkap, tiba dalam 15 menit',cr:'Promo personal mingguan; program loyalitas KilatPoin',ch:'Aplikasi mobile; iklan digital; armada kurir sendiri',cs:'Keluarga urban sibuk, kelas menengah, 10 kota besar',co:'Biaya tetap dark store; kurir; subsidi promo; teknologi',re:'Margin produk ± 14%; ongkos kirim; (rencana) iklan merek di aplikasi'};
+  $('#claimedBmc').innerHTML=BLOCKS.map(b=>`<div class="bmc-block" style="grid-area:${b.id};min-height:96px"><h5>${b.name}</h5><p style="font-size:.8rem;color:var(--ink2)">${esc(CLAIM[b.id])}</p></div>`).join('');
+  const nm=$('#fNama'),ni=$('#fNim');
+  nm.value=S.nama; ni.value=S.nim;
+  nm.addEventListener('input',()=>{S.nama=nm.value;save();softRefresh();});
+  ni.addEventListener('input',()=>{S.nim=ni.value;save();softRefresh();});
+  $('#btnStart').addEventListener('click',()=>{
+    if(!identityDone()){toast('Isi nama dan NIM dulu sebelum membuka ruang bukti.');return;}
+    if(!S.startedAt){S.startedAt=Date.now();}
+    save();goto(1);
+  });
+}
+
+/* ============================================================
+   SECTION 1 · RUANG BUKTI
+   ============================================================ */
+function render1(){
+  const p=$('#panel-1');
+  if(currentEv){renderEvDetail(p,EVIDENCE.find(e=>e.id===currentEv));return;}
+  const done=EVIDENCE.filter(evDone).length;
+  p.innerHTML=`
+  <div class="sec-kicker">Tahap 2 dari 5</div>
+  <h2 class="sec-title">Ruang Bukti</h2>
+  <span class="sec-time">± ${SECTION_META[1].time} menit · ${done}/12 bukti selesai</span>
+  <p class="note" style="margin-bottom:16px">Buka tiap artefak, jawab cek pemahamannya, lalu tautkan ke blok kanvas yang menurutmu paling terdampak. Urutan bebas. Saran: catat pola yang berulang antarbukti; itu bahan diagnosismu.</p>
+  <div class="ev-grid">
+    ${EVIDENCE.map(e=>{
+      const st=S.ev[e.id];
+      const cls=evDone(e)?'done':(st.opened?'open':'new');
+      const lbl=evDone(e)?'Selesai':(st.opened?'Dibuka':'Baru');
+      return `<button class="ev-card" data-ev="${e.id}">
+        <span class="ev-state ${cls}">${lbl}</span>
+        <div class="eid">${e.id}</div><h4>${esc(e.title)}</h4>
+        <div class="etype">${esc(e.type)} · ${esc(e.source)}</div>
+      </button>`;}).join('')}
+  </div>
+  ${allEvDone()
+    ?`<div class="oknote" style="margin-top:18px">Semua bukti sudah kamu periksa. Lanjut ke Papan Diagnosis.</div><button class="btn btn-primary" id="toDiag">Buka Papan Diagnosis →</button>`
+    :`<div class="locknote" style="margin-top:18px">Papan Diagnosis terbuka setelah 12 bukti selesai (cek pemahaman terjawab dan tertaut ke kanvas).</div>`}`;
+  $$('#panel-1 .ev-card').forEach(b=>b.addEventListener('click',()=>{currentEv=b.dataset.ev;S.ev[currentEv].opened=true;save();render1();renderStepper();window.scrollTo({top:0,behavior:'smooth'});}));
+  const td=$('#toDiag');if(td)td.addEventListener('click',()=>goto(2));
+}
+
+function renderEvDetail(p,e){
+  const st=S.ev[e.id];
+  const idx=EVIDENCE.findIndex(x=>x.id===e.id);
+  const nextEv=EVIDENCE[idx+1];
+  p.innerHTML=`
+  <div class="card ev-detail">
+    <div class="backlink"><button class="btn btn-ghost" id="backEv">← Semua bukti</button></div>
+    <div class="eid" style="font-size:.72rem;font-weight:700;letter-spacing:.1em;color:var(--muted)">${e.id} · ${esc(e.type).toUpperCase()}</div>
+    <h3 style="font-size:1.2rem;margin:4px 0 2px">${esc(e.title)}</h3>
+    <p class="small">${esc(e.source)}</p>
+    <p style="margin-top:10px">${esc(e.intro)}</p>
+    <div class="exhibit">${e.exhibit()}</div>
+    <details class="glossary"><summary>Catatan metodologi (buka jika istilahnya asing)</summary>
+      <dl class="gbody">${e.glossary.map(g=>`<dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd>`).join('')}</dl>
+    </details>
+    <div id="mcqZone">${e.mcqs.map((m,i)=>mcqHtml(e,m,i)).join('')}</div>
+    <div class="linkbox ${e.mcqs.every(m=>st.mcq[m.qid])?'':'disabled'}" id="linkZone">
+      <b style="font-size:.9rem">Tautkan ke kanvas</b>
+      <p class="note">Blok mana yang paling terdampak bukti ini? Pilih 1 sampai 3 blok. Tidak ada satu jawaban benar; tautanmu akan muncul di Papan Diagnosis sebagai bahan argumenmu.</p>
+      <div class="blocktags">${BLOCKS.map(b=>`<button class="blocktag ${st.links.includes(b.id)?'on':''}" data-b="${b.id}">${b.name}</button>`).join('')}</div>
+    </div>
+    <div class="btn-row">
+      ${nextEv?`<button class="btn btn-primary" id="nextEv">Bukti berikutnya: ${nextEv.id} →</button>`:`<button class="btn btn-primary" id="nextEv">Kembali ke daftar bukti →</button>`}
+      <span class="small">${evDone(e)?'Bukti ini selesai.':'Jawab cek pemahaman dan tautkan minimal 1 blok untuk menyelesaikan bukti ini.'}</span>
+    </div>
+  </div>`;
+  $('#backEv').addEventListener('click',()=>{currentEv=null;render1();});
+  $('#nextEv').addEventListener('click',()=>{currentEv=nextEv?nextEv.id:null;if(currentEv)S.ev[currentEv].opened=true;save();render1();renderStepper();window.scrollTo({top:0,behavior:'smooth'});});
+  /* MCQ */
+  e.mcqs.forEach(m=>{
+    const done=st.mcq[m.qid];
+    if(done)return;
+    $$('#mcq-'+m.qid+' .opt').forEach(o=>o.addEventListener('click',()=>{
+      $$('#mcq-'+m.qid+' .opt').forEach(x=>x.classList.remove('sel'));
+      o.classList.add('sel');o.querySelector('input').checked=true;
+      $('#sub-'+m.qid).disabled=false;
+    }));
+    $('#sub-'+m.qid).addEventListener('click',()=>{
+      const sel=$$('#mcq-'+m.qid+' .opt').findIndex(x=>x.classList.contains('sel'));
+      if(sel<0)return;
+      st.mcq[m.qid]={picked:sel,correct:sel===m.correct};
+      save();renderEvDetail(p,e);renderStepper();
+    });
+  });
+  /* tautan blok */
+  $$('#linkZone .blocktag').forEach(t=>t.addEventListener('click',()=>{
+    const b=t.dataset.b;
+    if(st.links.includes(b))st.links=st.links.filter(x=>x!==b);
+    else{if(st.links.length>=3){toast('Maksimal 3 blok per bukti. Lepaskan satu dulu.');return;}st.links.push(b);}
+    save();renderEvDetail(p,e);renderStepper();
+  }));
+}
+
+function mcqHtml(e,m,i){
+  const st=S.ev[e.id].mcq[m.qid];
+  if(!st){
+    return `<div class="mcq" id="mcq-${m.qid}">
+      <div class="qlabel">Cek pemahaman ${e.mcqs.length>1?(i+1)+' dari '+e.mcqs.length:''} · dinilai pada percobaan pertama</div>
+      <div class="qtext">${esc(m.q)}</div>
+      ${m.opts.map((o,j)=>`<label class="opt"><input type="radio" name="${m.qid}"><span>${esc(o)}</span></label>`).join('')}
+      <button class="btn btn-primary" id="sub-${m.qid}" disabled>Kunci jawaban</button>
+    </div>`;
+  }
+  return `<div class="mcq locked" id="mcq-${m.qid}">
+    <div class="qlabel">Cek pemahaman ${e.mcqs.length>1?(i+1)+' dari '+e.mcqs.length:''}</div>
+    <div class="qtext">${esc(m.q)}</div>
+    ${m.opts.map((o,j)=>{
+      let cls='opt';if(j===m.correct)cls+=' correct';else if(j===st.picked)cls+=' wrong';
+      return `<div class="${cls}"><span>${j===m.correct?'✓':(j===st.picked?'✕':'·')}</span><span>${esc(o)}</span></div>`;}).join('')}
+    <div class="feedback ${st.correct?'good':'bad'}"><b>${st.correct?'Tepat.':'Kurang tepat.'}</b> ${esc(m.explain)}</div>
+  </div>`;
+}
+
+/* ============================================================
+   SECTION 2 · PAPAN DIAGNOSIS
+   ============================================================ */
+function render2(){
+  const p=$('#panel-2');
+  const linksFor=b=>EVIDENCE.filter(e=>S.ev[e.id].links.includes(b)).map(e=>e.id);
+  p.innerHTML=`
+  <div class="sec-kicker">Tahap 3 dari 5</div>
+  <h2 class="sec-title">Papan Diagnosis</h2>
+  <span class="sec-time">± ${SECTION_META[2].time} menit</span>
+
+  <div class="card">
+    <h3>A · Kondisi tiap blok kanvas</h3>
+    <p class="note">Chip biru adalah bukti yang kamu tautkan sendiri di Ruang Bukti. Tetapkan kondisi tiap blok: <b>Sehat</b> (berfungsi sesuai klaim), <b>Tertekan</b> (bermasalah tapi bukan penyebab kematian), atau <b>Fatal</b> (kerusakan yang membunuh perusahaan). Tandai <b>2–3 blok Fatal</b>, tidak lebih; disiplin memilih adalah bagian dari diagnosis.</p>
+    <div class="bmc" id="diagBmc"></div>
+    <div class="fatal-just" id="fatalJust"></div>
+  </div>
+
+  <div class="card">
+    <h3>B · Akar atau gejala?</h3>
+    <p class="note">Delapan temuan di bawah semuanya benar. Tapi autopsi yang baik membedakan penyakit dari demamnya. Klasifikasikan tiap temuan, lalu kunci jawaban (dinilai otomatis, satu kali).</p>
+    <div id="rsZone"></div>
+  </div>
+
+  <div class="card">
+    <h3>C · Rantai kematian</h3>
+    <p class="note">Pilih tiga akar masalah utama versimu, urutkan dari yang paling hulu, lalu tulis rantai sebab-akibatnya sampai perusahaan mati. Rujuk minimal 4 kode bukti (contoh: E02, E05). Bagian ini dinilai dosen; kualitas argumen lebih penting daripada kecocokan dengan kunci.</p>
+    <div id="rankZone"></div>
+    <label class="f" for="chainTxt" style="margin-top:12px">Rantai sebab-akibat (min. 300 karakter)</label>
+    <textarea id="chainTxt" rows="6" placeholder="Contoh pola: [akar 1] menyebabkan ... , yang terlihat pada bukti E.. dan E.. ; kondisi itu memaksa ... ; akhirnya ..."></textarea>
+    <div class="charcount" id="chainCount"></div>
+    <div class="btn-row"><button class="btn btn-primary" data-gate="diag" id="toRx" ${diagDone()?'':'disabled'}>Lanjut ke Resep →</button>
+    <span class="small">Terbuka setelah A, B, dan C lengkap.</span></div>
+  </div>`;
+
+  /* A: papan */
+  const board=$('#diagBmc');
+  board.innerHTML=BLOCKS.map(b=>{
+    const st=S.blocks[b.id];
+    const chips=linksFor(b.id).map(id=>`<span class="chip">${id}</span>`).join('')||'<span class="small">belum ada bukti tertaut</span>';
+    return `<div class="bmc-block st-${st.status||'none'}" style="grid-area:${b.id}">
+      <h5>${b.name} ${st.status?`<span class="stbadge ${st.status}">· ${st.status.toUpperCase()}</span>`:''}</h5>
+      <div class="chips">${chips}</div>
+      <select data-b="${b.id}" aria-label="Kondisi ${b.name}">
+        <option value="">pilih kondisi</option>
+        <option value="sehat" ${st.status==='sehat'?'selected':''}>Sehat</option>
+        <option value="tertekan" ${st.status==='tertekan'?'selected':''}>Tertekan</option>
+        <option value="fatal" ${st.status==='fatal'?'selected':''}>Fatal</option>
+      </select>
+    </div>`;}).join('');
+  $$('#diagBmc select').forEach(s=>s.addEventListener('change',()=>{
+    const b=s.dataset.b;
+    if(s.value==='fatal'&&fatalBlocks().length>=3&&S.blocks[b].status!=='fatal'){
+      toast('Maksimal 3 blok Fatal. Turunkan salah satu dulu.');s.value=S.blocks[b].status;return;}
+    S.blocks[b].status=s.value;save();render2();renderStepper();
+  }));
+
+  /* justifikasi fatal */
+  const fj=$('#fatalJust');
+  const fb=fatalBlocks();
+  fj.innerHTML=fb.length?`<h3 style="margin-top:6px">Justifikasi blok Fatal</h3>
+    <p class="note">Untuk tiap blok Fatal: apa kerusakannya, bukti mana yang menunjukkannya, dan mengapa ini mematikan (bukan sekadar merugikan). Min. 200 karakter per blok.</p>`+
+    fb.map(b=>`<div class="fj"><label class="f">${b.name}</label>
+      <textarea rows="4" data-fjb="${b.id}" placeholder="Kerusakan + kode bukti + mengapa mematikan"></textarea>
+      <div class="charcount" id="fjc-${b.id}"></div></div>`).join('')
+    :`<p class="small">Tandai 2–3 blok sebagai Fatal untuk membuka kolom justifikasi.</p>`;
+  fb.forEach(b=>{
+    const ta=$(`[data-fjb="${b.id}"]`);ta.value=S.blocks[b.id].just;
+    const upd=()=>{const c=$('#fjc-'+b.id);const len=ta.value.trim().length;c.textContent=len+' / 200 karakter minimum';c.classList.toggle('ok',len>=200);};
+    upd();
+    ta.addEventListener('input',()=>{S.blocks[b.id].just=ta.value;save();upd();softRefresh();});
+  });
+
+  /* B: akar vs gejala */
+  const rz=$('#rsZone');
+  if(!S.rs.submitted){
+    rz.innerHTML=STATEMENTS.map(s=>{
+      const pick=S.rs.picks[s.id];
+      return `<div class="rs-item"><div class="stmt">${esc(s.text)}</div>
+        <div class="picker">
+          <button class="rs-pick ${pick==='akar'?'on-akar':''}" data-s="${s.id}" data-v="akar">Akar</button>
+          <button class="rs-pick ${pick==='gejala'?'on-gejala':''}" data-s="${s.id}" data-v="gejala">Gejala</button>
+        </div></div>`;}).join('')+
+      `<div class="btn-row"><button class="btn btn-primary" id="rsSubmit" ${Object.keys(S.rs.picks).length===STATEMENTS.length?'':'disabled'}>Kunci klasifikasi</button></div>`;
+    $$('#rsZone .rs-pick').forEach(b=>b.addEventListener('click',()=>{
+      S.rs.picks[b.dataset.s]=b.dataset.v;save();render2();renderStepper();
+    }));
+    const rs=$('#rsSubmit');if(rs)rs.addEventListener('click',()=>{S.rs.submitted=true;save();render2();renderStepper();});
+  } else {
+    const score=STATEMENTS.filter(s=>S.rs.picks[s.id]===s.key).length;
+    rz.innerHTML=`<div class="oknote">Skor klasifikasi: <b>${score}/8</b>. Baca ulasan tiap temuan di bawah; ini bahan untuk rantai kematianmu.</div>`+
+      STATEMENTS.map(s=>{
+        const ok=S.rs.picks[s.id]===s.key;
+        return `<div class="rs-item ${ok?'rev-good':'rev-bad'}"><div class="stmt"><b>${esc(s.text)}</b><br>
+          <span class="small">Jawabanmu: ${esc(S.rs.picks[s.id])} · Kunci: <b>${s.key}</b></span></div></div>
+          <div class="rs-why">${esc(s.why)}</div>`;}).join('');
+  }
+
+  /* C: peringkat */
+  const rk=$('#rankZone');
+  rk.innerHTML=[0,1,2].map(i=>`<div class="rankrow"><div class="rn">${i+1}</div>
+    <select data-rank="${i}" style="flex:1">
+      <option value="">pilih temuan</option>
+      ${STATEMENTS.map(s=>`<option value="${s.id}" ${S.rank[i]===s.id?'selected':''}>${esc(s.text)}</option>`).join('')}
+    </select></div>`).join('');
+  $$('#rankZone select').forEach(sel=>sel.addEventListener('change',()=>{
+    const i=+sel.dataset.rank;
+    if(sel.value&&S.rank.includes(sel.value)&&S.rank[i]!==sel.value){toast('Temuan itu sudah dipakai di peringkat lain.');sel.value=S.rank[i];return;}
+    S.rank[i]=sel.value;save();softRefresh();
+  }));
+  bindText('#chainTxt',()=>S.chain,v=>S.chain=v,'#chainCount',300);
+  $('#toRx').addEventListener('click',()=>{if(diagDone())goto(3);});
+}
+
+/* ============================================================
+   SECTION 3 · RESEP
+   ============================================================ */
+function render3(){
+  const p=$('#panel-3');
+  p.innerHTML=`
+  <div class="sec-kicker">Tahap 4 dari 5</div>
+  <h2 class="sec-title">Resep: Mesin Waktu ke Februari 2024</h2>
+  <span class="sec-time">± ${SECTION_META[3].time} menit</span>
+  <p class="note" style="margin-bottom:16px">Kas Series A (USD 15 juta) baru cair. Kamu memegang semua pengetahuan dari autopsi ini, tapi tidak boleh mengarang fakta baru; resepmu harus konsisten dengan bukti. Menutup perusahaan bukan pilihan; tugasmu memberi strategi tandingan terbaik.</p>
+
+  <div class="card">
+    <h3>A · Tulis ulang tiga blok kanvas</h3>
+    <p class="note">Pilih tiga blok yang paling awal harus diubah, lalu tulis isi barunya. Jelaskan juga apa yang dihentikan, bukan hanya apa yang ditambah. Min. 150 karakter per blok.</p>
+    <div id="rxBlocks"></div>
+  </div>
+
+  <div class="card">
+    <h3>B · Tiga indikator pemantau</h3>
+    <p class="note">Pilih tepat tiga metrik yang akan kamu pantau tiap bulan sebagai sistem peringatan dini strategi barumu. Pikirkan mana yang <i>leading</i> (bergerak sebelum masalah membesar) dan mana yang hanya <i>lagging</i> atau vanity.</p>
+    <div id="indList"></div>
+    <label class="f" for="indJust" style="margin-top:10px">Mengapa tiga ini, dan mengapa yang lain tidak? (min. 150 karakter)</label>
+    <textarea id="indJust" rows="4"></textarea>
+    <div class="charcount" id="indJustCount"></div>
+  </div>
+
+  <div class="card">
+    <h3>C · Kriteria berhenti (kill criteria)</h3>
+    <p class="note">Disiplin yang tidak dimiliki manajemen lama: tentukan di muka kapan strategi ini dinyatakan gagal. Formulasikan: <i>jika [metrik] tidak mencapai [ambang] dalam [jangka waktu], maka [tindakan: pivot / setop ekspansi / kembalikan sisa dana]</i>. Min. 80 karakter.</p>
+    <textarea id="killTxt" rows="3" placeholder="Jika ... tidak mencapai ... dalam ... bulan, maka ..."></textarea>
+    <div class="charcount" id="killCount"></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-primary" data-gate="rx" id="toReport" ${rxDone()?'':'disabled'}>Lanjut ke Laporan →</button></div>`;
+
+  /* A */
+  const zone=$('#rxBlocks');
+  zone.innerHTML=[0,1,2].map(i=>{
+    const ch=S.rx.choices[i];
+    return `<div class="rx-block">
+      <label class="f">Blok ${i+1}</label>
+      <select data-rxc="${i}">
+        <option value="">pilih blok kanvas</option>
+        ${BLOCKS.map(b=>`<option value="${b.id}" ${ch===b.id?'selected':''}>${b.name}</option>`).join('')}
+      </select>
+      <div style="margin-top:10px" class="${ch?'':'small'}" id="rxtwrap-${i}">
+        ${ch?`<label class="f">Isi baru untuk ${BLOCK_NAME[ch]}</label>
+        <textarea rows="4" data-rxt="${i}" placeholder="Apa yang diubah, apa yang dihentikan, dan bukti mana yang mendasarinya"></textarea>
+        <div class="charcount" id="rxc-${i}"></div>`:'Pilih blok untuk membuka kolom isian.'}
+      </div></div>`;}).join('');
+  $$('#rxBlocks select').forEach(sel=>sel.addEventListener('change',()=>{
+    const i=+sel.dataset.rxc;
+    if(sel.value&&S.rx.choices.includes(sel.value)&&S.rx.choices[i]!==sel.value){toast('Blok itu sudah dipilih di slot lain.');sel.value=S.rx.choices[i];return;}
+    S.rx.choices[i]=sel.value;save();render3();renderStepper();
+  }));
+  [0,1,2].forEach(i=>{
+    const ch=S.rx.choices[i];if(!ch)return;
+    const ta=$(`[data-rxt="${i}"]`);ta.value=S.rx.texts[ch]||'';
+    const upd=()=>{const c=$('#rxc-'+i);const len=ta.value.trim().length;c.textContent=len+' / 150 karakter minimum';c.classList.toggle('ok',len>=150);};
+    upd();
+    ta.addEventListener('input',()=>{S.rx.texts[ch]=ta.value;save();upd();softRefresh();});
+  });
+
+  /* B */
+  const il=$('#indList');
+  il.innerHTML=INDICATORS.map(ind=>`<label class="ind-item ${S.rx.inds.includes(ind.id)?'on':''}">
+    <input type="checkbox" data-ind="${ind.id}" ${S.rx.inds.includes(ind.id)?'checked':''}>
+    <span><b>${esc(ind.text)}</b> <span class="small">· ${esc(ind.hint)}</span></span></label>`).join('');
+  $$('#indList input').forEach(cb=>cb.addEventListener('change',()=>{
+    const id=cb.dataset.ind;
+    if(cb.checked){if(S.rx.inds.length>=3){toast('Tepat tiga indikator. Lepaskan satu dulu.');cb.checked=false;return;}S.rx.inds.push(id);}
+    else S.rx.inds=S.rx.inds.filter(x=>x!==id);
+    save();render3();renderStepper();
+  }));
+  bindText('#indJust',()=>S.rx.indJust,v=>S.rx.indJust=v,'#indJustCount',150);
+  bindText('#killTxt',()=>S.rx.kill,v=>S.rx.kill=v,'#killCount',80);
+  $('#toReport').addEventListener('click',()=>{if(rxDone())goto(4);});
+}
+
+/* ============================================================
+   SECTION 4 · LAPORAN
+   ============================================================ */
+function mcqScore(){
+  let tot=0,ok=0;
+  EVIDENCE.forEach(e=>e.mcqs.forEach(m=>{tot++;if(S.ev[e.id].mcq[m.qid]?.correct)ok++;}));
+  return {ok,tot};
+}
+function rsScore(){return STATEMENTS.filter(s=>S.rs.picks[s.id]===s.key).length;}
+
+function render4(){
+  const p=$('#panel-4');
+  const ms=mcqScore();
+  p.innerHTML=`
+  <div class="sec-kicker">Tahap 5 dari 5</div>
+  <h2 class="sec-title">Laporan Autopsi</h2>
+  <span class="sec-time">± ${SECTION_META[4].time} menit</span>
+
+  <div class="card">
+    <h3>Refleksi analis (wajib, min. 200 karakter tiap kolom)</h3>
+    <label class="f" for="reflA">1 · PasarKilat punya model churn, forecaster, dan recommender yang semuanya “berfungsi” di dashboard. Mengapa data science yang berfungsi tidak menyelamatkan perusahaan? Rujuk minimal 3 bukti.</label>
+    <textarea id="reflA" rows="5"></textarea><div class="charcount" id="reflACount"></div>
+    <label class="f" for="reflB" style="margin-top:14px">2 · Kamu direkrut sebagai data scientist pertama di startup berikutnya. Tiga hal apa yang kamu lakukan berbeda agar output modelmu benar-benar dipakai dalam keputusan strategi?</label>
+    <textarea id="reflB" rows="5"></textarea><div class="charcount" id="reflBCount"></div>
+  </div>
+
+  <div class="card">
+    <h3>Ringkasan otomatis</h3>
+    <div class="score-tiles">
+      <div class="tile"><div class="tv">${ms.ok}/${ms.tot}</div><div class="tl">Cek pemahaman bukti (percobaan pertama)</div></div>
+      <div class="tile"><div class="tv">${rsScore()}/8</div><div class="tl">Klasifikasi akar vs gejala</div></div>
+      <div class="tile"><div class="tv">${fmtMin(S.activeSeconds)}</div><div class="tl">Waktu aktif pengerjaan</div></div>
+      <div class="tile"><div class="tv">${fatalBlocks().map(b=>b.name.split(' ')[0]).join(', ')||'-'}</div><div class="tl">Blok yang kamu nyatakan fatal</div></div>
+    </div>
+    <ul class="checklist">
+      <li class="${identityDone()?'ok':''}">Identitas analis</li>
+      <li class="${allEvDone()?'ok':''}">12 bukti diperiksa dan tertaut ke kanvas</li>
+      <li class="${boardDone()?'ok':''}">Diagnosis 9 blok + justifikasi fatal</li>
+      <li class="${rsDone()&&rankDone()?'ok':''}">Akar vs gejala + rantai kematian</li>
+      <li class="${rxDone()?'ok':''}">Resep: kanvas tandingan, indikator, kriteria berhenti</li>
+      <li class="${reflDone()?'ok':''}">Refleksi analis</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Unduh dan kumpulkan</h3>
+    <p class="note">Klik tombol di bawah untuk membuat berkas laporan, lalu unggah berkas itu ke LMS. Kode verifikasi di dalam laporan dihitung dari isi jawabanmu; laporan yang diubah manual tidak akan cocok dengan kodenya.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" data-gate="refl" id="btnGen" ${reflDone()?'':'disabled'}>Buat & unduh Laporan Autopsi</button>
+      <button class="btn btn-ghost" id="btnCopy" ${S.finishedAt?'':'disabled'}>Salin versi teks</button>
+    </div>
+    <p class="small" id="genNote" style="margin-top:10px">${S.finishedAt?'Laporan sudah pernah dibuat. Kamu bisa mengunduh ulang kapan saja.':''}</p>
+    <p class="small" style="margin-top:14px"><a href="#" id="resetLink" style="color:var(--muted)">Mulai ulang dari nol (menghapus semua jawaban di perangkat ini)</a></p>
+  </div>`;
+  bindText('#reflA',()=>S.refl.r1,v=>S.refl.r1=v,'#reflACount',200);
+  bindText('#reflB',()=>S.refl.r2,v=>S.refl.r2=v,'#reflBCount',200);
+  $('#btnGen').addEventListener('click',generateReport);
+  $('#btnCopy').addEventListener('click',()=>{
+    navigator.clipboard?.writeText(reportText()).then(()=>toast('Versi teks tersalin.')).catch(()=>toast('Gagal menyalin; unduh berkas saja.'));
+  });
+  $('#resetLink').addEventListener('click',ev=>{
+    ev.preventDefault();
+    if(confirm('Yakin? Semua jawaban di perangkat ini akan dihapus permanen.')){storeClear();S=freshState();restored=false;currentEv=null;renderAll();}
+  });
+}
+
+function verifCode(){
+  const payload=JSON.stringify({n:S.nama,m:S.nim,ev:S.ev,b:S.blocks,rs:S.rs.picks,rk:S.rank,ch:S.chain,rx:S.rx,rf:S.refl});
+  return djb2(payload);
+}
+function reportText(){
+  const ms=mcqScore();
+  const lines=[];
+  lines.push('LAPORAN AUTOPSI STARTUP · PasarKilat');
+  lines.push('COMP8063041 Sesi 10 · '+S.nama+' · NIM '+S.nim);
+  lines.push('Kode verifikasi: '+verifCode());
+  lines.push('Skor otomatis: cek pemahaman '+ms.ok+'/'+ms.tot+' · akar vs gejala '+rsScore()+'/8 · waktu aktif '+fmtMin(S.activeSeconds));
+  lines.push('');
+  lines.push('== DIAGNOSIS BLOK ==');
+  BLOCKS.forEach(b=>{
+    lines.push(BLOCK_NAME[b.id]+': '+(S.blocks[b.id].status||'-').toUpperCase()+' | bukti tertaut: '+(EVIDENCE.filter(e=>S.ev[e.id].links.includes(b.id)).map(e=>e.id).join(', ')||'-'));
+    if(S.blocks[b.id].status==='fatal')lines.push('  Justifikasi: '+S.blocks[b.id].just.trim());
+  });
+  lines.push('');
+  lines.push('== RANTAI KEMATIAN ==');
+  S.rank.forEach((r,i)=>{const s=STATEMENTS.find(x=>x.id===r);lines.push((i+1)+'. '+(s?s.text:'-'));});
+  lines.push(S.chain.trim());
+  lines.push('');
+  lines.push('== RESEP (mundur ke Feb 2024) ==');
+  S.rx.choices.forEach(c=>{if(c)lines.push('['+BLOCK_NAME[c]+'] '+(S.rx.texts[c]||'').trim());});
+  lines.push('Indikator: '+S.rx.inds.map(i=>INDICATORS.find(x=>x.id===i)?.text).join(' | '));
+  lines.push('Alasan indikator: '+S.rx.indJust.trim());
+  lines.push('Kriteria berhenti: '+S.rx.kill.trim());
+  lines.push('');
+  lines.push('== REFLEKSI ==');
+  lines.push('1) '+S.refl.r1.trim());
+  lines.push('2) '+S.refl.r2.trim());
+  return lines.join('\n');
+}
+function generateReport(){
+  if(!reflDone())return;
+  if(!S.finishedAt)S.finishedAt=Date.now();
+  storeSet(S);
+  const ms=mcqScore();
+  const evRows=EVIDENCE.map(e=>{
+    const st=S.ev[e.id];
+    const q=e.mcqs.map(m=>st.mcq[m.qid]?.correct?'✓':'✕').join(' ');
+    return `<tr><td>${e.id}</td><td>${esc(e.title)}</td><td>${q}</td><td>${st.links.map(l=>BLOCK_NAME[l]).join(', ')}</td></tr>`;
+  }).join('');
+  const fatalRows=fatalBlocks().map(b=>`<h4>${BLOCK_NAME[b.id]} · FATAL</h4><p>${esc(S.blocks[b.id].just.trim())}</p>`).join('');
+  const rxRows=S.rx.choices.map(c=>c?`<h4>${BLOCK_NAME[c]}</h4><p>${esc((S.rx.texts[c]||'').trim())}</p>`:'').join('');
+  const html=`<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Laporan Autopsi · ${esc(S.nama)}</title>
+<style>body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:820px;margin:32px auto;padding:0 24px;color:#0b0b0b;line-height:1.55}
+h1{font-size:1.5rem;border-bottom:3px solid #d03b3b;padding-bottom:8px}h2{font-size:1.05rem;margin-top:28px;border-bottom:1px solid #e1e0d9;padding-bottom:4px}
+h4{margin-top:14px;font-size:.95rem}p{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:.85rem;margin-top:8px}
+td,th{border:1px solid #e1e0d9;padding:6px 8px;text-align:left}.meta{color:#52514e;font-size:.9rem}.code{font-family:ui-monospace,Menlo,monospace;background:#0b0b0b;color:#7ef07e;padding:2px 10px;border-radius:5px}
+.score{display:inline-block;background:#f0efec;border-radius:6px;padding:4px 12px;margin:4px 6px 4px 0;font-size:.88rem}</style></head><body>
+<h1>LAPORAN AUTOPSI STARTUP · PasarKilat</h1>
+<p class="meta">COMP8063041 Data Science for Economics and Business · Sesi 10 · Evaluating Strategy Using Business Model Canvas</p>
+<p><b>${esc(S.nama)}</b> · NIM ${esc(S.nim)}<br>
+Dibuat: ${new Date(S.finishedAt).toLocaleString('id-ID')} · Waktu aktif pengerjaan: ${fmtMin(S.activeSeconds)}<br>
+Kode verifikasi: <span class="code">${verifCode()}</span></p>
+<div><span class="score">Cek pemahaman bukti: <b>${ms.ok}/${ms.tot}</b></span><span class="score">Akar vs gejala: <b>${rsScore()}/8</b></span></div>
+<h2>1 · Pemeriksaan bukti</h2>
+<table><tr><th>Kode</th><th>Bukti</th><th>Cek pemahaman</th><th>Ditautkan ke blok</th></tr>${evRows}</table>
+<h2>2 · Diagnosis kanvas</h2>
+<table><tr><th>Blok</th><th>Kondisi</th></tr>${BLOCKS.map(b=>`<tr><td>${BLOCK_NAME[b.id]}</td><td>${(S.blocks[b.id].status||'-').toUpperCase()}</td></tr>`).join('')}</table>
+${fatalRows}
+<h2>3 · Rantai kematian</h2>
+<ol>${S.rank.map(r=>{const s=STATEMENTS.find(x=>x.id===r);return `<li>${s?esc(s.text):'-'}</li>`;}).join('')}</ol>
+<p>${esc(S.chain.trim())}</p>
+<h2>4 · Resep: kanvas tandingan (per Feb 2024)</h2>
+${rxRows}
+<h4>Indikator pemantau</h4><p>${S.rx.inds.map(i=>esc(INDICATORS.find(x=>x.id===i)?.text||'')).join(' · ')}</p>
+<p>${esc(S.rx.indJust.trim())}</p>
+<h4>Kriteria berhenti</h4><p>${esc(S.rx.kill.trim())}</p>
+<h2>5 · Refleksi analis</h2>
+<h4>Mengapa data science yang berfungsi tidak menyelamatkan perusahaan</h4><p>${esc(S.refl.r1.trim())}</p>
+<h4>Yang akan dilakukan berbeda</h4><p>${esc(S.refl.r2.trim())}</p>
+</body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const safe=s=>s.trim().replace(/[^\w\-]+/g,'_').slice(0,40);
+  a.download=`Autopsi_${safe(S.nim)}_${safe(S.nama)}.html`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('Laporan terunduh. Unggah berkas itu ke LMS.');
+  render4();renderStepper();
+}
+
+/* ---------- init ---------- */
+renderAll();
+if(!storeSet(S)){/* penyimpanan tidak tersedia; peringatan muncul di savenote */}
+
+</script>
+</body>
+</html>
